@@ -11,6 +11,7 @@ public import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.OpNo
 public import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.InnerProductSpace.Trace.OpNorm
 import TauCeti.Analysis.Matrix.Frobenius
+import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
 /-!
 # The `ℓ²` operator norm as a normed real algebra
@@ -35,6 +36,8 @@ rather than restricting scalars, so that no algebra diamond arises.
 
 * `Matrix.opNorm_toEuclideanLin`: the operator-norm unitarily invariant seminorm of
   `A.toEuclideanLin` equals the scoped `ℓ²` operator norm of `A`.
+* `Matrix.l2_opNorm_eq_singularValues_zero`: the scoped `ℓ²` operator norm is the largest
+  singular value of `Matrix.toEuclideanLin A`.
 * `Matrix.l2_opNorm_single`: the norm of a rectangular matrix unit.
 * `Matrix.l2_opNorm_one_le`: an identity bound that also applies to empty matrices.
 * `Matrix.norm_trace_le_card_mul_l2_opNorm` and `Matrix.norm_normalized_trace_le_l2_opNorm`:
@@ -83,6 +86,15 @@ theorem opNorm_toEuclideanLin {m : Type*} [Fintype m] (A : Matrix m n 𝕜) :
       ‖A‖ := by
   rw [TauCeti.UnitarilyInvariantSeminorm.opNorm_apply, Matrix.l2_opNorm_def,
     LinearEquiv.trans_apply]
+
+/-- The scoped `ℓ²` operator norm of a rectangular matrix is its largest singular value,
+with singular values indexed from zero and extended by zero. This applies
+`LinearMap.norm_toContinuousLinearMap_eq_singularValues_zero` to `A.toEuclideanLin`. -/
+theorem l2_opNorm_eq_singularValues_zero {m : Type*} [Fintype m] (A : Matrix m n 𝕜) :
+    ‖A‖ = A.toEuclideanLin.singularValues 0 := by
+  have hnorm : ‖A‖ = ‖A.toEuclideanLin.toContinuousLinearMap‖ := by
+    rw [Matrix.l2_opNorm_def, LinearEquiv.trans_apply]
+  exact hnorm.trans A.toEuclideanLin.norm_toContinuousLinearMap_eq_singularValues_zero
 
 /-- A diagonal matrix whose entries have norm at most `r ≥ 0` has operator norm at most `r`. -/
 theorem l2_opNorm_diagonal_le {v : n → 𝕜} {r : ℝ} (hr : 0 ≤ r) (hv : ∀ i, ‖v i‖ ≤ r) :
