@@ -510,8 +510,7 @@ theorem hasFiniteSupport_adelicTent_unitEmbedding_mul (d : (FiniteAdeleRing (�
   set t : mixedSpace K := u * mixedEmbedding K γ₀
   have hψ : Injective fun γ : Kˣ ↦ u * mixedEmbedding K γ := fun γ γ' h ↦ Units.ext <|
     mixedEmbedding_injective K ((infUnit b).isUnit.mul_right_injective h)
-  -- `↥(thetaLattice d b).toAddSubgroup` and `↥(thetaLattice d b)` are the same subtype.
-  refine ((((thetaLattice d b).toAddSubgroup.finite_setOf_add_mem
+  refine ((((thetaLattice d b).finite_setOf_add_mem
     (isBounded_ball (x := (1 : mixedSpace K)) (r := r)) t).image
     fun ℓ : thetaLattice d b ↦ t + ℓ).preimage hψ.injOn).subset fun γ hγ ↦ ?_
   rw [mem_support, adelicTent_unitEmbedding_mul] at hγ
@@ -549,11 +548,10 @@ private theorem ncard_le_tsum_tent (L : Submodule ℤ (mixedSpace K)) [DiscreteT
       exact cthickening_subset_of_subset _ (ball_subset_closedBall (x := (1 : mixedSpace K)))
     have := mem_closedBall.1 (hS' hℓ)
     linarith
-  -- `↥L.toAddSubgroup` and `↥L` are the same subtype of the mixed space.
-  have hS : S.Finite := (L.toAddSubgroup.finite_setOf_add_mem (isBounded_closedBall (x := 1)
+  have hS : S.Finite := (L.finite_setOf_add_mem (isBounded_closedBall (x := 1)
     (r := 2 * r / 3)) t).subset fun ℓ hℓ ↦ mem_closedBall.2 (hsub ℓ hℓ)
   have hsum : Summable fun ℓ : L ↦ tent r (t + (ℓ : mixedSpace K)) :=
-    summable_of_hasFiniteSupport <| (L.toAddSubgroup.finite_setOf_add_mem
+    summable_of_hasFiniteSupport <| (L.finite_setOf_add_mem
       (isBounded_ball (x := 1) (r := r)) t).subset fun ℓ hℓ ↦ by
         rwa [mem_ofPred_eq, ← support_tent r]
   have hle : r / 3 * hS.toFinset.card ≤ ∑' ℓ : L, tent r (t + (ℓ : mixedSpace K)) :=
