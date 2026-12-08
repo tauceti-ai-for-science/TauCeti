@@ -12,7 +12,9 @@ import TauCeti.Algebra.Module.ZLattice.RiemannSum
 import TauCeti.NumberTheory.GeometryOfNumbers.MinkowskiSecond
 import TauCeti.NumberTheory.NumberField.CanonicalEmbedding.MulVolume
 import TauCeti.NumberTheory.NumberField.Global.Adeles.GeneralizedIndex
-import TauCeti.RingTheory.DedekindDomain.FiniteAdeleRing.FractionalIdeal
+import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.MixedEmbedding
+import TauCeti.RingTheory.DedekindDomain.FiniteAdeleRing.FractionalIdeal.Approximation
+import TauCeti.Topology.MetricSpace.DiscreteAddSubgroup.Translate
 
 /-!
 # Idelic theta sums as Riemann sums
@@ -70,11 +72,13 @@ the error is at most `3h/r · Θ_r(b)`.
   Cassels–Fröhlich, *Algebraic Number Theory*, Chapter XV, §4.
 * S. Lang, *Algebraic Number Theory*, 2nd ed., Chapters V and VI (Minkowski's first theorem,
   lattice points in expanding domains).
-* The route of the proof, a Riemann sum whose boundary terms at radius `r/3` are bounded by the
-  sum at radius `r`, is that of the formal proof in grh-lean (https://github.com/lsernau/grh-lean,
-  folder `grh` at commit 72fead102f663d5c7a407964a13dc0cf9d977207, file
-  `src/Lib/ClassField/HeckeL/IdelicThetaSum`; Apache 2.0, Copyright 2026 Anthropic, PBC). The
-  definitions and proofs here are written independently of that code.
+* The statements and the route of the proof, a Riemann sum whose boundary terms at radius `r/3`
+  are bounded by the sum at radius `r`, are those of `New.ZetaIntegral.thetaSum` and
+  `New.ZetaIntegral.exists_abs_sub_thetaSum_le` in
+  https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6`, file
+  `src/Lib/ClassField/HeckeL/IdelicThetaSum.lean` (Apache 2.0; it descends from lsernau/grh-lean).
+  This file is based on https://github.com/TauCetiProject/TauCeti/pull/47174 by Dharmavati213,
+  whose proofs go through a lattice in the mixed space rather than the source's adelic box.
 -/
 
 public section
@@ -506,7 +510,8 @@ theorem hasFiniteSupport_adelicTent_unitEmbedding_mul (d : (FiniteAdeleRing (�
   set t : mixedSpace K := u * mixedEmbedding K γ₀
   have hψ : Injective fun γ : Kˣ ↦ u * mixedEmbedding K γ := fun γ γ' h ↦ Units.ext <|
     mixedEmbedding_injective K ((infUnit b).isUnit.mul_right_injective h)
-  refine (((ZLattice.finite_setOf_add_mem (thetaLattice d b)
+  -- `↥(thetaLattice d b).toAddSubgroup` and `↥(thetaLattice d b)` are the same subtype.
+  refine ((((thetaLattice d b).toAddSubgroup.finite_setOf_add_mem
     (isBounded_ball (x := (1 : mixedSpace K)) (r := r)) t).image
     fun ℓ : thetaLattice d b ↦ t + ℓ).preimage hψ.injOn).subset fun γ hγ ↦ ?_
   rw [mem_support, adelicTent_unitEmbedding_mul] at hγ
@@ -544,10 +549,11 @@ private theorem ncard_le_tsum_tent (L : Submodule ℤ (mixedSpace K)) [DiscreteT
       exact cthickening_subset_of_subset _ (ball_subset_closedBall (x := (1 : mixedSpace K)))
     have := mem_closedBall.1 (hS' hℓ)
     linarith
-  have hS : S.Finite := (ZLattice.finite_setOf_add_mem L (isBounded_closedBall (x := 1)
+  -- `↥L.toAddSubgroup` and `↥L` are the same subtype of the mixed space.
+  have hS : S.Finite := (L.toAddSubgroup.finite_setOf_add_mem (isBounded_closedBall (x := 1)
     (r := 2 * r / 3)) t).subset fun ℓ hℓ ↦ mem_closedBall.2 (hsub ℓ hℓ)
   have hsum : Summable fun ℓ : L ↦ tent r (t + (ℓ : mixedSpace K)) :=
-    summable_of_hasFiniteSupport <| (ZLattice.finite_setOf_add_mem L
+    summable_of_hasFiniteSupport <| (L.toAddSubgroup.finite_setOf_add_mem
       (isBounded_ball (x := 1) (r := r)) t).subset fun ℓ hℓ ↦ by
         rwa [mem_ofPred_eq, ← support_tent r]
   have hle : r / 3 * hS.toFinset.card ≤ ∑' ℓ : L, tent r (t + (ℓ : mixedSpace K)) :=
