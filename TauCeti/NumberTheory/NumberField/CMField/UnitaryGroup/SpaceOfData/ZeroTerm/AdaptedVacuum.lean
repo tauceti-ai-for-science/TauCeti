@@ -17,7 +17,8 @@ Let `D` be an isotropic splitting of a framed hermitian space `V` over `V₀` al
 instance the slices. For `g` adapted to `t`, the vacuum of `V` is fixed by the real projection and
 by the vacuum projection above all finite places. The mixed law turns the first into a Gaussian
 and the second into the indicator of the integral finite vectors, so `T_x(ω(g) vac)` is a multiple
-of `|vac(t* x)|² vac₀`. Taking `t = 1`, the norms of `T_0` on the translates of `ω(g) vac` along
+of `|vac(t* x)|² vac₀`; superposing translates of the vacuum then gives `T_x(ω(g) f)` for
+every `f`. Taking `t = 1`, the norms of `T_0` on the translates of `ω(g) vac` along
 `l` are the translates of an integrable function, which is what Wiener's bound needs: the sums of
 `‖T_ξ f‖` over the rational vectors `ξ ∈ E^p` are bounded by a multiple of `‖f‖`.
 
@@ -25,6 +26,8 @@ of `|vac(t* x)|² vac₀`. Taking `t = 1`, the norms of `T_0` on the translates 
 
 * `TauCeti.IsotropicSplitting.IsAdapted.exists_apply_dataWeilRep_dataVacuum_of_isMixedLaw`: for
   `g` adapted to `t` there is `c` with `T_x(ω(g) vac) = c |vac(t* x)|² vac₀` for all `x ∈ 𝔸^p`.
+* `TauCeti.IsotropicSplitting.IsMixedLaw.apply_dataWeilRep_eq_integral`: given the formula for
+  `T_x(ω(g) vac)`, `T_x(ω(g) f)` is an integral over `⟨ϱ(y) vac, f⟩` of translates of `vac₀`.
 * `TauCeti.IsotropicSplitting.exists_isAdapted_of_isPrimitiveRoot`: adapted points exist.
 * `TauCeti.IsotropicSplitting.exists_lVec_add_coreVec_add_kVec`: every adelic vector is
   `x⁻¹(l a + ι x₀ w + k b)`.
@@ -147,6 +150,37 @@ theorem exists_lVec_add_coreVec_add_kVec (y : (n → InfiniteAdeleRing E) × (n 
       ← D.finiteSplitting.k_mul_kCoord_add_ι_mul_ιCoord_add_l_mul_lCoord]
     simp only [Prod.snd_add, add_mulVec, mulVec_mulVec]
     abel
+
+/-- **The mixed model of a moved vector.** Let `T` obey the law of a mixed model for `D`, let
+`T_x(ω(g) vac) = c |vac(t* x)|² vac₀` for all `x`, and write `g y = x⁻¹(l a_y + ι x₀ w_y + k b_y)`.
+Then
+`T_x(ω(g) f) = ∫ ⟨ϱ(y) vac, f⟩ β_1(x + (x + a_y), b_y) c |vac(t*(x + a_y))|² ϱ(w_y) vac₀ dμ(y)`. -/
+theorem IsMixedLaw.apply_dataWeilRep_eq_integral (hT : D.IsMixedLaw W T) {c : ℂ}
+    (hc : ∀ x, T x (W.dataWeilRep s h₄ h₇ g (W.dataVacuum s)) =
+      (c * ‖W.adelicVacuum p
+        (((↑t.1 : Matrix p p (InfiniteAdeleRing E))ᴴ, (↑t.2 : Matrix p p 𝔸ᶠ[E])ᴴ).adelicMulVec x)‖
+          ^ 2) • W.dataVacuum s₀)
+    {a b : (n → InfiniteAdeleRing E) × (n → 𝔸ᶠ[E]) → (p → InfiniteAdeleRing E) × (p → 𝔸ᶠ[E])}
+    {w : (n → InfiniteAdeleRing E) × (n → 𝔸ᶠ[E]) → (n₀ → InfiniteAdeleRing E) × (n₀ → 𝔸ᶠ[E])}
+    (hy : ∀ y, D.lVec (a y) + D.coreVec (w y) + D.kVec (b y) = g • y)
+    (x : (p → InfiniteAdeleRing E) × (p → 𝔸ᶠ[E])) (f : W.spaceOfData s) :
+    T x (W.dataWeilRep s h₄ h₇ g f) = ∫ y,
+      (ReproducingModel.innerSL (W.dataHeisenbergRep s y (W.dataVacuum s)) f *
+        adelicHeisenbergDatum p (W.j / 2) W.half_j_mem_skewAdjoint 1 (x + (x + a y)) (b y) *
+        (c * ‖W.adelicVacuum p
+          (((↑t.1 : Matrix p p (InfiniteAdeleRing E))ᴴ, (↑t.2 : Matrix p p 𝔸ᶠ[E])ᴴ).adelicMulVec
+            (x + a y))‖ ^ 2)) •
+        W.dataHeisenbergRep s₀ (w y) (W.dataVacuum s₀) ∂W.vacuumMeasure n := by
+  rw [← ContinuousLinearMap.comp_apply,
+    ReproducingModel.map_eq_integral f (T x ∘L W.dataWeilRep s h₄ h₇ g)]
+  refine integral_congr_ae (.of_forall fun y ↦ ?_)
+  have hv : W.dataHeisenbergRep s y (W.dataVacuum s) =
+      ReproducingModel.heisenbergRep y ReproducingModel.vacuum := by
+    rw [dataHeisenbergRep_eq, dataVacuum_eq]
+  dsimp only
+  rw [← hv, ContinuousLinearMap.comp_apply, dataWeilRep_dataHeisenbergRep, ← hy,
+    (isMixedLaw_iff D W).1 hT, hc, map_smul, smul_smul, hv,
+    ReproducingModel.innerSL_heisenbergRep_vacuum, smul_smul, mul_assoc]
 
 variable (D) in
 include W h₄ h₇ in

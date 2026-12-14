@@ -16,7 +16,8 @@ bounded form on `𝒮(V)` invariant under the rational vectors of `V`, `θ₀` a
 `V₀` and `μ` the Haar probability measure of `𝔸^p / E^p`. Wiener's bound for the slices makes the
 family `θ₀(f[ξ])`, `ξ ∈ E^p`, summable, so its sum is `θ(f)`. For `g` adapted to `t`, the slices of
 `ω(g) vac` are `c |vac(t* x)|² vac₀`, and `c ≠ 0` when `θ ≠ 0`, since otherwise the zero term
-would vanish on all translates of `ω(g) vac`.
+would vanish on all translates of `ω(g) vac`. Superposing translates of the vacuum gives the
+slices of `ω(g) f` for every `f`.
 
 ## Main results
 
@@ -24,6 +25,9 @@ would vanish on all translates of `ω(g) vac`.
   `θ(f) = ∑_{ξ ∈ E^p} θ₀(f[ξ])`.
 * `TauCeti.IsotropicSplitting.IsAdapted.exists_ne_zero_slice_dataWeilRep_dataVacuum`: for `g`
   adapted to `t` and `θ ≠ 0` there is `c ≠ 0` with `(ω(g) vac)[x] = c |vac(t* x)|² vac₀`.
+* `TauCeti.IsotropicSplitting.IsAdapted.exists_ne_zero_slice_dataWeilRep_eq_integral`: for `g`
+  adapted to `t` and `θ ≠ 0` there is `c ≠ 0` with
+  `(ω(g) f)[x] = c ∫ ⟨ϱ(y) vac, f⟩ β_1(x + (x + a_y), b_y) |vac(t*(x + a_y))|² ϱ(w_y) vac₀ dμ(y)`.
 
 ## References
 
@@ -86,6 +90,33 @@ theorem IsAdapted.exists_ne_zero_slice_dataWeilRep_dataVacuum {g : adelicUnitary
   rw [dataWeilRep_dataHeisenbergRep, ← hy, ← slice_zero, (isMixedLaw_iff D W).1 hT, hc, hc₀,
     zero_mul, zero_smul, map_zero, smul_zero]
   simp
+
+include hθ h₄ h₇ hθ₀ in
+/-- **The slices of a moved vector.** Let `g` be adapted to `t`, `θ ≠ 0`, and write
+`g y = x⁻¹(l a_y + ι x₀ w_y + k b_y)`. There is `c ≠ 0` with
+`(ω(g) f)[x] = c ∫ ⟨ϱ(y) vac, f⟩ β_1(x + (x + a_y), b_y) |vac(t*(x + a_y))|² ϱ(w_y) vac₀ dμ(y)`
+for all `x` and `f`. -/
+theorem IsAdapted.exists_ne_zero_slice_dataWeilRep_eq_integral {g : adelicUnitaryGroup E s}
+    {t : GL p (InfiniteAdeleRing E) × GL p 𝔸ᶠ[E]} (hg : D.IsAdapted g t) (h_ne : θ ≠ 0)
+    {a b : (n → InfiniteAdeleRing E) × (n → 𝔸ᶠ[E]) → (p → InfiniteAdeleRing E) × (p → 𝔸ᶠ[E])}
+    {w : (n → InfiniteAdeleRing E) × (n → 𝔸ᶠ[E]) → (n₀ → InfiniteAdeleRing E) × (n₀ → 𝔸ᶠ[E])}
+    (hy : ∀ y, D.lVec (a y) + D.coreVec (w y) + D.kVec (b y) = g • y) :
+    ∃ c ≠ (0 : ℂ), ∀ x f, D.slice W μ θ θ₀ x (W.dataWeilRep s h₄ h₇ g f) = c • ∫ y,
+      (ReproducingModel.innerSL (W.dataHeisenbergRep s y (W.dataVacuum s)) f *
+        adelicHeisenbergDatum p (W.j / 2) W.half_j_mem_skewAdjoint 1 (x + (x + a y)) (b y) *
+        ‖W.adelicVacuum p
+          (((↑t.1 : Matrix p p (InfiniteAdeleRing E))ᴴ, (↑t.2 : Matrix p p 𝔸ᶠ[E])ᴴ).adelicMulVec
+            (x + a y))‖ ^ 2) •
+        W.dataHeisenbergRep s₀ (w y) (W.dataVacuum s₀) ∂W.vacuumMeasure n := by
+  obtain ⟨c, hc_ne, hc⟩ :=
+    IsAdapted.exists_ne_zero_slice_dataWeilRep_dataVacuum D W μ hθ h₄ h₇ hθ₀ hg h_ne
+  refine ⟨c, hc_ne, fun x f ↦ ?_⟩
+  rw [(D.isMixedLaw_slice W μ hθ hθ₀).apply_dataWeilRep_eq_integral W h₄ h₇ hc hy x f,
+    ← integral_smul]
+  congr! 2 with y
+  rw [smul_smul]
+  congr 1
+  ring
 
 end IsotropicSplitting
 
