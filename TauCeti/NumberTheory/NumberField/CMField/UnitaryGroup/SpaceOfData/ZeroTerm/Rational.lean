@@ -78,19 +78,19 @@ section Slices
 variable (D : IsotropicSplitting V.gram V₀.gram p)
   (μ : Measure (((p → InfiniteAdeleRing E) × (p → 𝔸ᶠ[E])) ⧸
     (FramedHermitianSpace.standard E p).rationalVectors.range))
-  [IsProbabilityMeasure μ] [μ.IsAddRightInvariant]
+  [μ.IsAddRightInvariant]
   {θ : W.spaceOfData s →L[ℂ] ℂ} {θ₀ : W.spaceOfData s₀ →L[ℂ] ℂ}
   (hθ : IsLatticeInvariant V.rationalVectors θ)
   {ν₀ : Measure (((n₀ → InfiniteAdeleRing E) × (n₀ → 𝔸ᶠ[E])) ⧸ V₀.rationalVectors.range)}
-  [IsProbabilityMeasure ν₀] [ν₀.IsAddRightInvariant]
+  [IsFiniteMeasure ν₀] [ν₀.IsAddRightInvariant]
   (hθ₀ : IsThetaFunctional V₀.rationalVectors ν₀ θ₀)
 
 include hθ h₄ h₇ hθ₀ in
 /-- **Rational Levi elements act on the slices by substitution**: for `a ∈ GL_p(E)`, a rational
 point `γ₀` of `V₀` and `ξ ∈ E^p`, `(ω(m(a, γ₀)) f)[ξ] = ω₀(γ₀)(f[a* ξ])`. Here `θ` is invariant
-under the rational vectors of `V`, `θ₀` is a theta functional of `V₀` for a right-invariant
-probability measure on the core quotient, `μ` is a right-invariant probability measure on
-`𝔸^p / E^p` and `E` contains primitive fourth and seventh roots of unity. -/
+under the rational vectors of `V`, `θ₀` is a theta functional of `V₀` for a finite right-invariant
+measure on the core quotient, `μ` is a right-invariant measure on `𝔸^p / E^p` and `E` contains
+primitive fourth and seventh roots of unity. -/
 theorem slice_dataWeilRep_rationalEmbedding_levi (a : GL p E) (γ₀ : unitaryGroupOf V₀.gram)
     (ξ : p → E) (f : W.spaceOfData s) :
     D.slice W μ θ θ₀ ((FramedHermitianSpace.standard E p).rationalVectors ξ)
@@ -103,13 +103,12 @@ theorem slice_dataWeilRep_rationalEmbedding_levi (a : GL p E) (γ₀ : unitaryGr
   simp only [GeneralLinearGroup.val_map_apply,
     conjTranspose_map _ fun x ↦ algebraMap_star_comm x]
 
-omit [IsProbabilityMeasure μ] in
 include hθ h₄ h₇ hθ₀ in
 /-- **Rational unipotent elements fix the rational slices**: for `b ∈ M_p(E)` and `ξ ∈ E^p`,
 `(ω(n(0, b)) f)[ξ] = f[ξ]`. Here `j` is a unit of `E` with `conj j = −j`, `θ` is invariant under
-the rational vectors of `V`, `θ₀` is a theta functional of `V₀` for a right-invariant probability
-measure on the core quotient, `μ` is a right-invariant measure on `𝔸^p / E^p` and `E` contains
-primitive fourth and seventh roots of unity. -/
+the rational vectors of `V`, `θ₀` is a theta functional of `V₀` for a finite right-invariant measure
+on the core quotient, `μ` is a right-invariant measure on `𝔸^p / E^p` and `E` contains primitive
+fourth and seventh roots of unity. -/
 theorem slice_rationalVectors_dataWeilRep_rationalEmbedding_unipotent {j : Eˣ}
     (hj : star (j : E) = -j) (b : Matrix p p E) (ξ : p → E) (f : W.spaceOfData s) :
     D.slice W μ θ θ₀ ((FramedHermitianSpace.standard E p).rationalVectors ξ)
