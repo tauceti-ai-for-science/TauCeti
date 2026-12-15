@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Data
+import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Determinant.Rational
 
 /-!
 # A scalar determined by its modulus and phase
@@ -92,14 +93,8 @@ theorem adelicChar_det_map {p : Type*} [Fintype p] [DecidableEq p] (a : GL p E) 
         (Matrix.GeneralLinearGroup.map (algebraMap E (InfiniteAdeleRing E)) a)) *
       IdeleGroup.ofFiniteIdele (𝓞 E) E (Matrix.GeneralLinearGroup.det
         (Matrix.GeneralLinearGroup.map (algebraMap E (FiniteAdeleRing (𝓞 E) E)) a))) = 1 := by
-  have h : IdeleGroup.ofInfiniteIdele (𝓞 E) E (Matrix.GeneralLinearGroup.det
-        (Matrix.GeneralLinearGroup.map (algebraMap E (InfiniteAdeleRing E)) a)) *
-      IdeleGroup.ofFiniteIdele (𝓞 E) E (Matrix.GeneralLinearGroup.det
-        (Matrix.GeneralLinearGroup.map (algebraMap E (FiniteAdeleRing (𝓞 E) E)) a)) =
-        IdeleGroup.unitEmbedding (𝓞 E) E (Matrix.GeneralLinearGroup.det a) := by
-    refine Units.ext (Prod.ext ?_ ?_) <;> simp [Matrix.GeneralLinearGroup.map_det]
-  rw [← QuotientGroup.mk_mul, h, (QuotientGroup.eq_one_iff _).2 (MonoidHom.mem_range.2 ⟨_, rfl⟩),
-    map_one]
+  rw [← QuotientGroup.mk_mul, ofInfiniteIdele_det_map_mul_ofFiniteIdele_det_map,
+    (QuotientGroup.eq_one_iff _).2 (MonoidHom.mem_range.2 ⟨_, rfl⟩), map_one]
 
 end TauCeti.WeilData
 
