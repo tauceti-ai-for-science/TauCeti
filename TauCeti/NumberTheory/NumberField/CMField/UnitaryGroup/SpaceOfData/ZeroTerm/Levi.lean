@@ -13,7 +13,8 @@ import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Data.AdelicCha
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Multiplier.Levi.Basic
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Multiplier.Levi.Phase
 import TauCeti.NumberTheory.NumberField.Global.Adeles.Haar.Prod
-import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.Conj
+import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.CM
+import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.Galois.Invariance
 
 /-!
 # The Levi formula for the zero term and the slices
@@ -199,7 +200,8 @@ theorem norm_sq_eq_ideleNorm_of_zeroTerm_dataWeilRep_adelicLevi (h_ne : θ ≠ 0
   have h_scale := Measure.integral_comp_adelicMulVec (W.vacuumMeasure p) (star x.1.1, star x.1.2)
     fun ξ ↦ innerSL (S ξ f) (S ξ f)
   simp only [Units.coe_star, star_eq_conjTranspose, GeneralLinearGroup.det_star,
-    ideleNorm_ofInfiniteIdele_star_mul_ofFiniteIdele_star, Prod.adelicMulVec_apply, ← hN]
+    ofInfiniteIdele_star, ofFiniteIdele_star, ← smul_mul', ideleNorm_smul,
+    Prod.adelicMulVec_apply, ← hN]
     at h_scale
   have h := hC (W.dataWeilRep s h₄ h₇ (D.adelicLevi x) f) (W.dataWeilRep s h₄ h₇ (D.adelicLevi x) f)
   simp only [slice_dataWeilRep_adelicLevi_of_zeroTerm h₄ h₇ hc, Prod.adelicMulVec_apply,
