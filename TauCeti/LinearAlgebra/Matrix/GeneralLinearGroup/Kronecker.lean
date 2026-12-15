@@ -71,7 +71,8 @@ theorem kroneckerDistribMulAction_smulCommClass {G : Type*} [Monoid G] (σ : G �
 matrices. -/
 theorem map_kroneckerHom {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
     (g : GL m A × GL n A) :
-    map f (kroneckerHom g) = kroneckerHom (map f g.1, map f g.2) :=
-  Units.ext <| Matrix.ext fun ⟨_, _⟩ ⟨_, _⟩ ↦ map_mul f _ _
+    map f (kroneckerHom g) = kroneckerHom (map f g.1, map f g.2) := by
+  ext ⟨_, _⟩ ⟨_, _⟩
+  simp
 
 end Matrix.GeneralLinearGroup

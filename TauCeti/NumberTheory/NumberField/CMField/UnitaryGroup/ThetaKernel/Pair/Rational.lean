@@ -154,8 +154,8 @@ theorem pairThetaKernel_theta : (W.pairThetaKernel a b h₄ h₇ hθ).θ = θ :=
 /-- The linear form of the theta kernel of the pair is invariant under the rational vectors of
 `Hom(S, T)`. -/
 theorem isLatticeInvariant_pairThetaKernel_theta :
-    IsLatticeInvariant (S.hom T).rationalVectors (W.pairThetaKernel a b h₄ h₇ hθ).θ :=
-  hθ
+    IsLatticeInvariant (S.hom T).rationalVectors (W.pairThetaKernel a b h₄ h₇ hθ).θ := by
+  rwa [pairThetaKernel_theta]
 
 end WeilData
 
