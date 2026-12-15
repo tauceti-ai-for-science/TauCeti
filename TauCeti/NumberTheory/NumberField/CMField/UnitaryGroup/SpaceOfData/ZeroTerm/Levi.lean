@@ -8,6 +8,7 @@ module
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Parabolic
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Star
 import TauCeti.NumberTheory.NumberField.CMField.IntegralAdeleNorm
+import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Adapted.Slice
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Integrable
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Data.AdelicChar
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Multiplier.Levi.Basic
@@ -316,7 +317,8 @@ theorem zeroTerm_dataWeilRep_adelicLevi
         W.dataWeilRep s₀ h₄ h₇ x.2 (D.zeroTerm W μ θ θ₀ f) := by
   by_cases h_ne : θ = 0
   · subst h_ne
-    simp [D.zeroTerm_zero W μ hθ₀]
+    have h0 : D.HasZeroTermValues W μ 0 θ₀ 0 := (D.hasZeroTermValues_iff ..).2 fun f y ↦ by simp
+    simp [← D.eq_zeroTerm W μ hθ₀ h0]
   obtain ⟨c, hc⟩ := D.exists_zeroTerm_dataWeilRep_adelicLevi_eq_smul W μ hθ h₄ h₇ hθ₀ x
   obtain ⟨m, h_phase, h_sign⟩ :=
     D.exists_phase_of_zeroTerm_dataWeilRep_adelicLevi W μ hθ h₄ h₇ hθ₀ h_ne hc
