@@ -118,12 +118,14 @@ theorem slice_rationalVectors_dataWeilRep_rationalEmbedding_unipotent {j : Eˣ}
   -- `n(0, b) = n(0, j Z)` for the skew-hermitian `Z = (2 j)⁻¹ (b + bᴴ)`.
   set Z : Matrix p p E := ((2 : E) * j)⁻¹ • (b + bᴴ) with hZ_def
   have hZ : Zᴴ = -Z := by
+    -- `Zᴴ = (conj (2 j))⁻¹ (bᴴ + b) = (−2 j)⁻¹ (b + bᴴ)`, as `conj j = −j`.
     rw [hZ_def, conjTranspose_smul, star_inv₀, star_mul', hj, conjTranspose_add,
       conjTranspose_conjTranspose, add_comm bᴴ, star_ofNat, mul_neg, inv_neg, neg_smul]
   have hb : D.unipotent hj 0 b = D.unipotent hj 0 ((j : E) • Z) := by
     refine (D.unipotent_eq_unipotent_iff hj).2 ⟨rfl, ?_⟩
-    rw [conjTranspose_smul, hZ, hj, smul_neg, neg_smul, neg_neg, ← two_smul E, smul_smul,
-      hZ_def, smul_smul, mul_inv_cancel₀ (mul_ne_zero two_ne_zero j.ne_zero), one_smul]
+    -- `j Z - (j Z)ᴴ = 2 j Z = b + bᴴ`.
+    rw [conjTranspose_smul, hZ, hj, smul_neg, neg_smul, neg_neg, ← two_smul E, smul_smul, hZ_def,
+      smul_smul, mul_inv_cancel₀ (mul_ne_zero two_ne_zero j.ne_zero), one_smul]
   have hZ₁ : (Z.map (algebraMap E (InfiniteAdeleRing E)))ᴴ = -Z.map (algebraMap E _) := by
     rw [← conjTranspose_map _ fun x ↦ algebraMap_star_comm x, hZ, Matrix.map_neg _ (map_neg _)]
   have hZ₂ : (Z.map (algebraMap E 𝔸ᶠ[E]))ᴴ = -Z.map (algebraMap E _) := by
@@ -182,20 +184,14 @@ theorem apply_dataWeilRep_rationalEmbedding_of_mem_parabolic {γ : unitaryGroupO
     rw [map_mul, map_mul, mul_apply_eq_comp,
       D.slice_rationalVectors_dataWeilRep_rationalEmbedding_unipotent W h₄ h₇ μ hθ hθ₀ hj,
       D.slice_dataWeilRep_rationalEmbedding_levi W h₄ h₇ μ hθ hθ₀,
-      Subsingleton.elim ((FramedHermitianSpace.standard E Empty).rationalEmbedding x.2) 1,
-      map_one, ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply]
+      Subsingleton.elim ((FramedHermitianSpace.standard E Empty).rationalEmbedding x.2) 1]
+    simp
   -- `ξ ↦ a* ξ` is a bijection of `E^p`.
   let e : (p → E) ≃ (p → E) :=
     { toFun := fun ξ ↦ (x.1 : Matrix p p E)ᴴ *ᵥ ξ
       invFun := fun ξ ↦ (↑(x.1⁻¹) : Matrix p p E)ᴴ *ᵥ ξ
-      left_inv := fun ξ ↦ by
-        dsimp only
-        rw [mulVec_mulVec, ← conjTranspose_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          conjTranspose_one, one_mulVec]
-      right_inv := fun ξ ↦ by
-        dsimp only
-        rw [mulVec_mulVec, ← conjTranspose_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          conjTranspose_one, one_mulVec] }
+      left_inv := fun ξ ↦ by simp [mulVec_mulVec, ← conjTranspose_mul]
+      right_inv := fun ξ ↦ by simp [mulVec_mulVec, ← conjTranspose_mul] }
   refine (D.hasSum_apply_slice_rationalVectors W μ hθ h₄ h₇ hθ₀ _).unique ?_
   simp_rw [h_term]
   exact (e.hasSum_iff (f := fun ξ ↦ θ₀ (D.slice W μ θ θ₀
@@ -214,9 +210,10 @@ theorem apply_dataWeilRep_rationalEmbedding (γ : unitaryGroupOf V.gram) (f : W.
       mul_mem' := fun {γ δ} hγ hδ f ↦ by
         rw [map_mul, map_mul, mul_apply_eq_comp, hγ, hδ]
       one_mem' := fun f ↦ by simp
+      -- `θ(ω(γ⁻¹) f) = θ(ω(γ) ω(γ⁻¹) f) = θ(f)`.
       inv_mem' := fun {γ} hγ f ↦ by
-        rw [← hγ, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one,
-          ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply] }
+        rw [← hγ, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel]
+        simp }
   have hle (D' : IsotropicSplitting V.gram (FramedHermitianSpace.standard E Empty).gram p) :
       D'.parabolic ≤ H :=
     fun δ hδ ↦ D'.apply_dataWeilRep_rationalEmbedding_of_mem_parabolic W h₄ h₇ hθ hδ
