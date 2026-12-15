@@ -8,6 +8,7 @@ module
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Levi
 import TauCeti.LinearAlgebra.Matrix.IndefiniteUnitaryGroup.SiegelParabolic
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ThetaFunctional
+import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Adapted.Slice
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Data.AdelicChar
 
 /-!
@@ -102,12 +103,13 @@ theorem slice_dataWeilRep_rationalEmbedding_levi (a : GL p E) (γ₀ : unitaryGr
   simp only [GeneralLinearGroup.val_map_apply,
     conjTranspose_map _ fun x ↦ algebraMap_star_comm x]
 
+omit [IsProbabilityMeasure μ] in
 include hθ h₄ h₇ hθ₀ in
 /-- **Rational unipotent elements fix the rational slices**: for `b ∈ M_p(E)` and `ξ ∈ E^p`,
 `(ω(n(0, b)) f)[ξ] = f[ξ]`. Here `j` is a unit of `E` with `conj j = −j`, `θ` is invariant under
 the rational vectors of `V`, `θ₀` is a theta functional of `V₀` for a right-invariant probability
-measure on the core quotient, `μ` is a right-invariant probability measure on `𝔸^p / E^p` and `E`
-contains primitive fourth and seventh roots of unity. -/
+measure on the core quotient, `μ` is a right-invariant measure on `𝔸^p / E^p` and `E` contains
+primitive fourth and seventh roots of unity. -/
 theorem slice_rationalVectors_dataWeilRep_rationalEmbedding_unipotent {j : Eˣ}
     (hj : star (j : E) = -j) (b : Matrix p p E) (ξ : p → E) (f : W.spaceOfData s) :
     D.slice W μ θ θ₀ ((FramedHermitianSpace.standard E p).rationalVectors ξ)
