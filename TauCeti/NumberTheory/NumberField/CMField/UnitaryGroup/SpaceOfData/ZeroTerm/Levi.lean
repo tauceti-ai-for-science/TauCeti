@@ -13,7 +13,7 @@ import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Data.AdelicCha
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Multiplier.Levi.Basic
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Multiplier.Levi.Phase
 import TauCeti.NumberTheory.NumberField.Global.Adeles.Haar.Prod
-import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.CM
+import TauCeti.NumberTheory.NumberField.Global.Ideles.CM
 import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.Galois.Invariance
 
 /-!
