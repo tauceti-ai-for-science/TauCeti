@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Determinant
-public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.IsotropicSplitting
+public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.IsotropicSplitting.ParabolicAction
 import TauCeti.NumberTheory.NumberField.Global.Ideles.CM
 
 /-!
@@ -23,6 +23,8 @@ parabolic subgroup of a splitting.
 
 * `TauCeti.IsotropicSplitting.det_adelicLevi`: `det m(a, g₀) = (d / conj d) · det g₀`.
 * `TauCeti.IsotropicSplitting.det_adelicUnipotent`: `det n(c, b) = 1`.
+* `TauCeti.IsotropicSplitting.det_eq_of_smul_kVec`: an element mapping `k` to `k a` with core block
+  `g₀` has determinant `(d / conj d) · det g₀`.
 
 ## References
 
@@ -91,5 +93,26 @@ theorem det_adelicUnipotent (c : Matrix n₀ p (InfiniteAdeleRing E) × Matrix n
   apply Subtype.ext
   rw [adelicUnitaryGroup.coe_det, h₁, h₂]
   simp
+
+omit hj in
+/-- **The determinant of an element of the stabiliser of `k`**: if `g ∈ G(s)` maps the adelic
+frame `k` to `k a`, with `a ∈ GL_p(𝔸)`, and acts on the core modulo `k` by `g₀`, then
+`det g = (d / conj d) · det g₀` in `U(1)(𝔸)`, where `d` is the idele `(det a_∞, det a_f)`. -/
+theorem det_eq_of_smul_kVec {g : adelicUnitaryGroup E s}
+    {a : GL p (InfiniteAdeleRing E) × GL p 𝔸ᶠ[E]} {g₀ : adelicUnitaryGroup E s₀}
+    (hk : ∀ v, g • D.kVec v =
+      D.kVec (Prod.adelicMulVec ((a.1 : Matrix p p (InfiniteAdeleRing E)),
+        (a.2 : Matrix p p 𝔸ᶠ[E])) v))
+    (hcore : ∀ w, ∃ b, g • D.coreVec w = D.coreVec (g₀ • w) + D.kVec b) :
+    adelicUnitaryGroup.det E s g =
+      ideleDivConj (IdeleGroup.ofInfiniteIdele (𝓞 E) E (GeneralLinearGroup.det a.1) *
+        IdeleGroup.ofFiniteIdele (𝓞 E) E (GeneralLinearGroup.det a.2)) *
+        adelicUnitaryGroup.det E s₀ g₀ := by
+  -- A purely imaginary unit of `E` names the unipotent elements.
+  obtain ⟨z, hz⟩ := TauCeti.NumberField.IsCMField.exists_star_ne_self E
+  obtain ⟨j, hj⟩ : ∃ j : Eˣ, star (j : E) = -j :=
+    ⟨Units.mk0 (z - star z) (sub_ne_zero.mpr hz.symm), by simp⟩
+  obtain ⟨c, b, rfl⟩ := D.exists_eq_adelicUnipotent_mul_adelicLevi hj hk hcore
+  rw [map_mul, det_adelicUnipotent, one_mul, det_adelicLevi]
 
 end TauCeti.IsotropicSplitting
