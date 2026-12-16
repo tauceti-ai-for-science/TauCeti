@@ -35,6 +35,8 @@ components, in the frame coordinates of `Hom(V, T)` (`TauCeti.adelicUncurry`).
 * `TauCeti.FramedHermitianSpace.adelicHeisenbergDatum_adelicUncurry_frame_mul`: read through the
   frame of `T`, the Heisenberg datum of the standard signs on `𝔸^{n′ × p}` is the datum of the
   signs `(i, c) ↦ s′_i`.
+* `TauCeti.adelicHeisenbergDatum_pairSigns_one_adelicUncurry`: on adelic `n′ × p` matrices, the
+  Heisenberg datum of the signs `(i, c) ↦ s′_i` is `ψ(t · tr(V* ε′ U))`.
 * `TauCeti.adelicUnitaryGroup.onHom_smul_adelicUncurry`: the pair `(g, h)` acts on adelic
   `n′ × n` matrices by `X ↦ h X g⁻¹`.
 * `TauCeti.IsotropicSplitting.onHom_smul_homSource_kVec`,
@@ -62,6 +64,27 @@ open Matrix NumberField
 open scoped Kronecker NumberField.AdeleRing
 
 namespace TauCeti
+
+open GlobalNumberFields in
+/-- **The Heisenberg datum on adelic matrices**: for adelic `n′ × p` matrices `U` and `V`, the
+datum of the signs `(i, c) ↦ s′_i` on `𝔸^{n′ × p}` at `U` and `V` is
+`ψ_∞(t · tr(V_∞* ε′ U_∞)) · ψ_f(t · tr(V_f* U_f))`, where `ε′ = diag(s′)` and `ψ_∞`, `ψ_f` are the
+standard characters of the infinite and finite adeles. -/
+theorem adelicHeisenbergDatum_pairSigns_one_adelicUncurry {E : Type*} [Field E] [NumberField E]
+    [IsCMField E] {n' p : Type*} [Fintype n'] [DecidableEq n'] [Fintype p] [DecidableEq p]
+    {s' : n' → ℤˣ} (t : E) (ht : t ∈ skewAdjoint E)
+    (U V : Matrix n' p (InfiniteAdeleRing E) × Matrix n' p 𝔸ᶠ[E]) :
+    adelicHeisenbergDatum (n' × p) t ht (pairSigns s' 1) (adelicUncurry E n' p U)
+        (adelicUncurry E n' p V) =
+      (infiniteAdeleAddChar E (algebraMap E _ t *
+          (V.1ᴴ * diagonal (fun i ↦ ((s' i : ℤ) : InfiniteAdeleRing E)) * U.1).trace) : ℂ) *
+        (finiteAdeleAddChar E (algebraMap E _ t * (V.2ᴴ * U.2).trace) : ℂ) := by
+  rw [adelicHeisenbergDatum_apply, adelicUncurry_apply, adelicUncurry_apply, diagonal_pairSigns,
+    kronecker_mulVec_vec, star_vec_dotProduct_vec, star_vec_dotProduct_vec]
+  simp only [Pi.one_apply, Units.val_one, Int.cast_one, diagonal_one, Matrix.one_mul,
+    conjTranspose_transpose_eq_transpose_conjTranspose]
+  -- `tr((V*)ᵀ Uᵀ ε′ᵀ) = tr(V* ε′ U)`.
+  rw [← transpose_mul, trace_transpose_mul, trace_transpose_mul, Matrix.mul_assoc]
 
 namespace FramedHermitianSpace
 

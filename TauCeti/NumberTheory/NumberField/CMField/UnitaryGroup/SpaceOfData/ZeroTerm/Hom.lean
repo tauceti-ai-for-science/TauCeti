@@ -12,6 +12,8 @@ import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTer
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Levi
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.Weil.Pair.Basic
 public import TauCeti.NumberTheory.NumberField.Global.HeckeCharacter.NormOne.Restriction
+import TauCeti.LinearAlgebra.Matrix.IndefiniteUnitaryGroup.IsotropicSplitting.UnipotentPhase
+import TauCeti.NumberTheory.NumberField.CMField.AddChar
 import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.IsotropicSplitting.Determinant
 import TauCeti.NumberTheory.NumberField.Global.Ideles.CM
 import TauCeti.NumberTheory.NumberField.Global.Ideles.Norm.Galois.Invariance
@@ -49,12 +51,21 @@ slice of the induced splitting at the vector `x_T X`, that is the zero term of `
   twist of the base change of `b`.
 * `TauCeti.IsotropicSplitting.pairCharacter_mul_inv_adelicChar_of_det_eq`: the character
   identity behind it, for `det g = (d / conj d) det g₀`.
+* `TauCeti.IsotropicSplitting.homSlice_pairWeilRep`: the matrix slice `(ω(g, h) f)[X]` is the
+  zero term of `ω(g, h) ϱ(h⁻¹ X kCoord x g) f`.
+* `TauCeti.IsotropicSplitting.homSlice_pairWeilRep_adelicLevi`: the Levi law of the matrix slices,
+  `(ω_{a υ₁^p, b}(m(m, g₀), h) f)[X] = b_{n′}(d)⁻¹ |d|^{n′/2} ω₀(g₀, h)(f[h⁻¹ X m])`.
+* `TauCeti.IsotropicSplitting.zeroTerm_homSource_pairWeilRep_adelicUnipotent`: the zero term of
+  `Hom(V, T)` is invariant under the unipotent elements `n(c, z)`.
+* `TauCeti.IsotropicSplitting.homSlice_pairWeilRep_adelicUnipotent`: the unipotent law of the
+  matrix slices, `(ω(n(c, z), 1) f)[X] = ψ(½ tr(z X* ε′ X)) ϱ(X c* ε₀) f[X]`.
 
 ## References
 
 Ported from `New.Space.Splitting.homSlice`, `New.Space.Splitting.homSlice_eq_slice`,
 `New.Space.Splitting.hasSum_theta_homSlice`, `New.Space.Splitting.homSlice_rho`,
-`New.Space.Splitting.homSource_zeroTerm_pairWeil` and the first step of
+`New.Space.Splitting.homSource_zeroTerm_pairWeil`, `New.Space.Splitting.homSlice_levi`,
+`New.Space.Splitting.homSlice_radicalElement` and the first step of
 `New.Space.Splitting.symm_homSource_zeroTerm_eq_integral` in
 `src/Lib/Weil/DualPair/MixedModel.lean` of the community Riemann Hypothesis repository
 (https://github.com/leanprover-community/riemann-hypothesis, commit `bc0e48a9c6`, Apache 2.0; it
@@ -352,6 +363,163 @@ theorem zeroTerm_homSource_pairWeilRep_of_smul_kVec {g : adelicUnitaryGroup E s}
     ac_rfl
   rw [← QuotientGroup.mk_mul, harg, ← QuotientGroup.mk_mul, ← hd]
   exact pairCharacter_mul_inv_adelicChar_of_det_eq W a b (D.det_eq_of_smul_kVec hk hcore) h
+
+omit [μ.IsAddRightInvariant] in
+/-- **The matrix slices of a translate**: for `(g, h) ∈ G(s) × G(s′)`, the matrix slice
+`(ω_{a,b}(g, h) f)[X]` is the zero term of the induced splitting of `Hom(V, T)` at
+`ω_{a,b}(g, h) ϱ(h⁻¹ X kCoord x g) f`. -/
+theorem homSlice_pairWeilRep (g : adelicUnitaryGroup E s) (h : adelicUnitaryGroup E s')
+    (X : Matrix n' p (InfiniteAdeleRing E) × Matrix n' p 𝔸ᶠ[E])
+    (f : W.spaceOfData (pairSigns s' s)) :
+    D.homSlice T W μ θ θ₀ X (W.pairWeilRep s s' a b h₄ h₇ (g, h) f) =
+      (D.homSource T).zeroTerm W μ θ θ₀ (W.pairWeilRep s s' a b h₄ h₇ (g, h)
+        (W.dataHeisenbergRep (pairSigns s' s) (adelicUncurry E n' n
+          ((((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).1⁻¹ : GL n' _) : Matrix n' n' _) *
+              X.1 * (D.kCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n _)) *
+              ((g : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).1 : Matrix n n _),
+            (((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).2⁻¹ : GL n' _) : Matrix n' n' _) *
+              X.2 * (D.kCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n _)) *
+              ((g : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).2 : Matrix n n _))) f)) := by
+  -- `x ↦ h x g⁻¹` maps `h⁻¹ X kCoord x g` to `X kCoord x`.
+  have hY : adelicUncurry E n' n
+      (X.1 * (D.kCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n _)),
+        X.2 * (D.kCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n _))) =
+      adelicUnitaryGroup.onHom E s s' (g, h) • adelicUncurry E n' n
+        ((((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).1⁻¹ : GL n' _) : Matrix n' n' _) *
+            X.1 * (D.kCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n _)) *
+            ((g : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).1 : Matrix n n _),
+          (((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).2⁻¹ : GL n' _) : Matrix n' n' _) *
+            X.2 * (D.kCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n _)) *
+            ((g : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).2 : Matrix n n _)) := by
+    rw [adelicUnitaryGroup.onHom_smul_adelicUncurry]
+    congr 1
+    refine Prod.ext ?_ ?_ <;> simp only [← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul] <;>
+      simp only [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+  rw [homSlice_apply, hY, pairWeilRep_apply, pairWeilRep_apply]
+  simp only [map_smul, ← dataWeilRep_dataHeisenbergRep]
+
+include hθ h₄ h₇ hθ₀ in
+/-- **The Levi law of the matrix slices of `Hom(V, T)`**: for the adelic Levi element `m(m, g₀)`
+and `h ∈ G(s′)`, `(ω_{a υ_1^{|p|}, b}(m(m, g₀), h) f)[X]` is
+`b_{|n′|}(d)⁻¹ · |d|^{|n′|/2} · ω_{a,b}(g₀, h)(f[h⁻¹ X m])`, where `d` is the idele
+`(det m_∞, det m_f)`, `υ_1` is the restriction of the splitting character `υ` to the norm-one
+ideles and `b_{|n′|} = b(· / conj ·) υ^{−|n′|}`. Here `θ` is invariant under
+the rational vectors of `Hom(V, T)`, `θ₀` is a theta functional of `Hom(V₀, T)` for a finite
+right-invariant measure on its core quotient, `μ` is a right-invariant measure on
+`𝔸^{n′ × p} / E^{n′ × p}` and `E` contains primitive fourth and seventh roots of unity. -/
+theorem homSlice_pairWeilRep_adelicLevi (m : GL p (InfiniteAdeleRing E) × GL p 𝔸ᶠ[E])
+    (g₀ : adelicUnitaryGroup E s₀) (h : adelicUnitaryGroup E s')
+    (X : Matrix n' p (InfiniteAdeleRing E) × Matrix n' p 𝔸ᶠ[E])
+    (f : W.spaceOfData (pairSigns s' s)) :
+    D.homSlice T W μ θ θ₀ X (W.pairWeilRep s s'
+        (a * normOneAutomorphicRestriction W.υ ^ Fintype.card p) b h₄ h₇
+        (D.adelicLevi (m, g₀), h) f) =
+      (((ofNormOneHom b * W.υ⁻¹ ^ Fintype.card n')
+          (IdeleGroup.ofInfiniteIdele (𝓞 E) E (GeneralLinearGroup.det m.1) *
+            IdeleGroup.ofFiniteIdele (𝓞 E) E (GeneralLinearGroup.det m.2)) : ℂ)⁻¹ *
+        (√((ideleNorm (IdeleGroup.ofInfiniteIdele (𝓞 E) E (GeneralLinearGroup.det m.1) *
+          IdeleGroup.ofFiniteIdele (𝓞 E) E (GeneralLinearGroup.det m.2)) : NNReal) : ℝ) : ℂ) ^
+            Fintype.card n') •
+        W.pairWeilRep s₀ s' a b h₄ h₇ (g₀, h) (D.homSlice T W μ θ θ₀
+          ((((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).1⁻¹ : GL n' _) : Matrix n' n' _) *
+              X.1 * (m.1 : Matrix p p _),
+            (((h : GL n' (InfiniteAdeleRing E) × GL n' 𝔸ᶠ[E]).2⁻¹ : GL n' _) : Matrix n' n' _) *
+              X.2 * (m.2 : Matrix p p _)) f) := by
+  -- In each component, `kCoord x m(m, g₀) = m kCoord x`.
+  have h₁ : D.kCoord.map (algebraMap E _) * ((V.frame.1 : Matrix n n (InfiniteAdeleRing E)) *
+      ((D.adelicLevi (m, g₀) : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).1 : Matrix n n _)) =
+      (m.1 : Matrix p p _) * (D.kCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n _)) := by
+    rw [← Matrix.mul_assoc, ← infiniteSplitting_kCoord, adelicLevi_fst, kCoord_mul_levi]
+  have h₂ : D.kCoord.map (algebraMap E _) * ((V.frame.2 : Matrix n n 𝔸ᶠ[E]) *
+      ((D.adelicLevi (m, g₀) : GL n (InfiniteAdeleRing E) × GL n 𝔸ᶠ[E]).2 : Matrix n n _)) =
+      (m.2 : Matrix p p _) * (D.kCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n _)) := by
+    rw [← Matrix.mul_assoc, ← finiteSplitting_kCoord, adelicLevi_snd, kCoord_mul_levi]
+  rw [homSlice_pairWeilRep, zeroTerm_homSource_pairWeilRep_of_smul_kVec D T W μ hθ h₄ h₇ hθ₀ a b
+      (m := m) (g₀ := g₀) (fun v ↦ D.adelicLevi_smul_kVec (m, g₀) v)
+      (fun w ↦ ⟨0, by rw [adelicLevi_smul_coreVec, map_zero, add_zero]⟩),
+    homSlice_apply]
+  simp only [Matrix.mul_assoc, h₁, h₂]
+
+include hθ h₄ h₇ hθ₀ in
+/-- **The zero term of `Hom(V, T)` is invariant under the unipotent elements**: for the adelic
+unipotent element `n(c, z)` of `D` (for the element `j` of the Weil data),
+`ev(ω_{a,b}(n(c, z), 1) f) = ev(f)`, where `ev` is the zero term of the induced splitting of
+`Hom(V, T)`. Here `θ` is invariant under the rational vectors of `Hom(V, T)`, `θ₀` is a theta
+functional of `Hom(V₀, T)` for a finite right-invariant measure on its core quotient, `μ` is a
+right-invariant measure on `𝔸^{n′ × p} / E^{n′ × p}` and `E` contains primitive fourth and seventh
+roots of unity. -/
+theorem zeroTerm_homSource_pairWeilRep_adelicUnipotent
+    (c : Matrix n₀ p (InfiniteAdeleRing E) × Matrix n₀ p 𝔸ᶠ[E])
+    (z : Matrix p p (InfiniteAdeleRing E) × Matrix p p 𝔸ᶠ[E])
+    (f : W.spaceOfData (pairSigns s' s)) :
+    (D.homSource T).zeroTerm W μ θ θ₀ (W.pairWeilRep s s' a b h₄ h₇
+        (D.adelicUnipotent (j := Units.mk0 W.j W.j_ne_zero)
+          (by simpa using W.star_j) c z, 1) f) =
+      (D.homSource T).zeroTerm W μ θ θ₀ f := by
+  -- `n(c, z)` fixes `k` and has core block `1`, so the law of 6.9 (b) applies with `m = 1`.
+  rw [← div_mul_cancel a (normOneAutomorphicRestriction W.υ ^ Fintype.card p),
+    zeroTerm_homSource_pairWeilRep_of_smul_kVec D T W μ hθ h₄ h₇ hθ₀ _ b (m := 1) (g₀ := 1)
+      (fun v ↦ by simp [Prod.adelicMulVec_apply])
+      (fun w ↦ ⟨_, by rw [adelicUnipotent_smul_coreVec, one_smul]⟩)]
+  simp [Prod.mk_one_one]
+
+include hθ h₄ h₇ hθ₀ in
+/-- **The unipotent law of the matrix slices of `Hom(V, T)`**: for the adelic unipotent element
+`n(c, z)` of `D` (for the element `j` of the Weil data),
+`(ω_{a,b}(n(c, z), 1) f)[X] = ψ(½ tr(z X* ε′ X)) · ϱ(X c* ε₀) f[X]`, where `ψ` is the standard
+character `ψ_∞ ψ_f` of the adeles, `ε′ = diag(s′)` and `ε₀ = diag(s₀)` at the infinite places and
+`ε′ = ε₀ = 1` at the finite places. Here `θ` is invariant under the rational vectors of
+`Hom(V, T)`, `θ₀` is a theta functional of `Hom(V₀, T)` for a finite right-invariant measure on its
+core quotient, `μ` is a right-invariant measure on `𝔸^{n′ × p} / E^{n′ × p}` and `E` contains
+primitive fourth and seventh roots of unity. -/
+theorem homSlice_pairWeilRep_adelicUnipotent
+    (c : Matrix n₀ p (InfiniteAdeleRing E) × Matrix n₀ p 𝔸ᶠ[E])
+    (z : Matrix p p (InfiniteAdeleRing E) × Matrix p p 𝔸ᶠ[E])
+    (X : Matrix n' p (InfiniteAdeleRing E) × Matrix n' p 𝔸ᶠ[E])
+    (f : W.spaceOfData (pairSigns s' s)) :
+    D.homSlice T W μ θ θ₀ X (W.pairWeilRep s s' a b h₄ h₇
+        (D.adelicUnipotent (j := Units.mk0 W.j W.j_ne_zero)
+          (by simpa using W.star_j) c z, 1) f) =
+      ((infiniteAdeleAddChar E (⅟2 * (z.1 * (X.1ᴴ *
+          diagonal (fun i ↦ ((s' i : ℤ) : InfiniteAdeleRing E)) * X.1)).trace) : ℂ) *
+        (finiteAdeleAddChar E (⅟2 * (z.2 * (X.2ᴴ * X.2)).trace) : ℂ)) •
+        W.dataHeisenbergRep (pairSigns s' s₀) (adelicUncurry E n' n₀
+          (X.1 * c.1ᴴ * diagonal (fun i ↦ ((s₀ i : ℤ) : InfiniteAdeleRing E)), X.2 * c.2ᴴ))
+          (D.homSlice T W μ θ θ₀ X f) := by
+  have hj : star ((Units.mk0 W.j W.j_ne_zero : Eˣ) : E) = -(Units.mk0 W.j W.j_ne_zero : Eˣ) := by
+    simpa using W.star_j
+  -- The zero term is the matrix slice at `0`.
+  have h_zero : ∀ F, (D.homSource T).zeroTerm W μ θ θ₀ F = D.homSlice T W μ θ θ₀ 0 F := fun F ↦ by
+    rw [homSlice_apply, Prod.fst_zero, Prod.snd_zero, Matrix.zero_mul, Matrix.zero_mul,
+      Prod.mk_zero_zero, map_zero, HeisenbergDatum.Representation.zero_apply]
+  rw [homSlice_pairWeilRep, zeroTerm_homSource_pairWeilRep_adelicUnipotent D T W μ hθ h₄ h₇ hθ₀,
+    h_zero]
+  simp only [OneMemClass.coe_one, Prod.fst_one, Prod.snd_one, inv_one, Units.val_one,
+    Matrix.one_mul, ← infiniteSplitting_kCoord, ← finiteSplitting_kCoord, adelicUnipotent_fst,
+    adelicUnipotent_snd]
+  rw [homSlice_dataHeisenbergRep D T W μ hθ hθ₀, zero_add, zero_add,
+    adelicHeisenbergDatum_pairSigns_one_adelicUncurry]
+  -- Reduce the projections of the pairs `(y k, y_f k)` and `(y l, y_f l)`.
+  dsimp only
+  -- The phase is that of the unipotent translate `y = X kCoord n(c, z)` of `X kCoord`, with the
+  -- unit `j` of the unipotent element equal to the `j` of the Weil data.
+  have hψ₁ := D.infiniteSplitting.map_trace_unipotent_slice
+    (Units.star_coe_map_eq_neg algebraMap_star_comm hj) (infiniteAdeleAddChar E)
+    infiniteAdeleAddChar_star (isHermitian_diagonal_of_self_adjoint _
+      (funext fun i ↦ star_intCast ((s' i : ℤ)))) X.1 c.1 z.1
+  have hψ₂ := D.finiteSplitting.map_trace_unipotent_slice
+    (Units.star_coe_map_eq_neg algebraMap_star_comm hj) (finiteAdeleAddChar E)
+    finiteAdeleAddChar_star isHermitian_one X.2 c.2 z.2
+  simp only [Units.coe_map, MonoidHom.coe_ofClass, Units.val_mk0, Matrix.mul_one] at hψ₁ hψ₂
+  -- `ψ(j/2 · t) = ψ(j · ⅟2 · t)`, with `⅟2` the image of `2⁻¹ ∈ E`.
+  have h_half (R : Type) [CommRing R] [Algebra E R] [Invertible (2 : R)] :
+      algebraMap E R (W.j / 2) = algebraMap E R W.j * ⅟2 := by
+    rw [div_eq_mul_inv, map_mul, invOf_eq_right_inv (a := (2 : R)) (b := algebraMap E R 2⁻¹)
+      (by rw [← map_ofNat (algebraMap E R) 2, ← map_mul, mul_inv_cancel₀ two_ne_zero, map_one])]
+  rw [h_half (InfiniteAdeleRing E), h_half 𝔸ᶠ[E], hψ₁, hψ₂]
+  -- `y k = X` and `y ι = X c* ε₀`.
+  simp only [Matrix.mul_assoc, Matrix.mul_add, unipotent_mul_k, unipotent_mul_ι, kCoord_mul_k,
+    kCoord_mul_ι, kCoord_mul_k_mul, Matrix.mul_one, zero_add]
 
 end Parabolic
 
