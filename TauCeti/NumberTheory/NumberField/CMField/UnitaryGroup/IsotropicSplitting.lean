@@ -39,6 +39,9 @@ Here `GL_p(𝔸)` and the adelic matrices are written by their archimedean and f
 
 ## Main results
 
+* `TauCeti.IsotropicSplitting.infiniteSplitting_lCoord`,
+  `TauCeti.IsotropicSplitting.infiniteSplitting_ιCoord` and their finite companions: the
+  coordinates of the adelic frames are `lCoord x` and `x₀⁻¹ ιCoord x`.
 * `TauCeti.IsotropicSplitting.adelicLevi_eq_rationalEmbedding`: for rational `a` and a rational
   point `g₀ = x₀⁻¹ γ x₀`, the adelic Levi element is the rational point `x⁻¹ m(a, γ) x`, so it lies
   in `Γ_V` (`TauCeti.IsotropicSplitting.adelicLevi_mem_rationalPoints`).
@@ -141,6 +144,41 @@ theorem finiteSplitting_ι :
     D.finiteSplitting.ι = (V.frame.2 : Matrix n n 𝔸ᶠ[E])⁻¹ *
       (D.ι.map (algebraMap E _) * (V₀.frame.2 : Matrix n₀ n₀ 𝔸ᶠ[E])) := by
   rw [finiteSplitting, pullback_ι, map_ι]
+
+/-- The coordinate along `l` of the archimedean adelic frames is `lCoord x_∞`. -/
+theorem infiniteSplitting_lCoord :
+    D.infiniteSplitting.lCoord =
+      D.lCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n (InfiniteAdeleRing E)) := by
+  refine (D.infiniteSplitting.ext_mul ?_ ?_ ?_).symm <;>
+    simp only [lCoord_mul_k, lCoord_mul_ι, lCoord_mul_l] <;>
+    simp [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ (isUnits_det_units _)] <;>
+    simp [← Matrix.mul_assoc, ← Matrix.map_mul]
+
+/-- The coordinate along `l` of the finite adelic frames is `lCoord x_f`. -/
+theorem finiteSplitting_lCoord :
+    D.finiteSplitting.lCoord = D.lCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n 𝔸ᶠ[E]) := by
+  refine (D.finiteSplitting.ext_mul ?_ ?_ ?_).symm <;>
+    simp only [lCoord_mul_k, lCoord_mul_ι, lCoord_mul_l] <;>
+    simp [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ (isUnits_det_units _)] <;>
+    simp [← Matrix.mul_assoc, ← Matrix.map_mul]
+
+/-- The coordinate along the core of the archimedean adelic frames is `x₀_∞⁻¹ ιCoord x_∞`. -/
+theorem infiniteSplitting_ιCoord :
+    D.infiniteSplitting.ιCoord = (V₀.frame.1 : Matrix n₀ n₀ (InfiniteAdeleRing E))⁻¹ *
+      D.ιCoord.map (algebraMap E _) * (V.frame.1 : Matrix n n (InfiniteAdeleRing E)) := by
+  refine (D.infiniteSplitting.ext_mul ?_ ?_ ?_).symm <;>
+    simp only [ιCoord_mul_k, ιCoord_mul_ι, ιCoord_mul_l] <;>
+    simp [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ (isUnits_det_units _)] <;>
+    simp [← Matrix.mul_assoc, ← Matrix.map_mul, nonsing_inv_mul _ (isUnits_det_units _)]
+
+/-- The coordinate along the core of the finite adelic frames is `x₀_f⁻¹ ιCoord x_f`. -/
+theorem finiteSplitting_ιCoord :
+    D.finiteSplitting.ιCoord = (V₀.frame.2 : Matrix n₀ n₀ 𝔸ᶠ[E])⁻¹ *
+      D.ιCoord.map (algebraMap E _) * (V.frame.2 : Matrix n n 𝔸ᶠ[E]) := by
+  refine (D.finiteSplitting.ext_mul ?_ ?_ ?_).symm <;>
+    simp only [ιCoord_mul_k, ιCoord_mul_ι, ιCoord_mul_l] <;>
+    simp [Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ (isUnits_det_units _)] <;>
+    simp [← Matrix.mul_assoc, ← Matrix.map_mul, nonsing_inv_mul _ (isUnits_det_units _)]
 
 /-! ### Adelic Levi elements -/
 
