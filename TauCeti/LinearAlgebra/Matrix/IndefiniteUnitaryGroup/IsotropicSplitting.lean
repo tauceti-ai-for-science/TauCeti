@@ -106,6 +106,12 @@ hermitian Gram matrix over a commutative ring with involution. The vector form
 https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6` (Apache 2.0,
 descended from grh-lean).
 
+The determinant identity `TauCeti.IsotropicSplitting.det_eq_of_mul_k` is
+`New.Space.Splitting.det_eq_divStar_mul` (file `src/Lib/Weil/DualPair/MixedModel.lean`) of the
+community Riemann Hypothesis repository (https://github.com/leanprover-community/riemann-hypothesis,
+commit `bc0e48a9c6`, Apache 2.0; it descends from https://github.com/lsernau/grh-lean), where it is
+stated for adelic frames; here it is stated over a commutative ring with involution.
+
 ## References
 
 * M.-A. Knus, *Quadratic and Hermitian forms over rings* (1991), the Witt decomposition of a
@@ -362,6 +368,13 @@ def swap : IsotropicSplitting A A₀ p where
 
 /-! ### Spanning and extensionality -/
 
+/-- The coordinates `(kCoord, ιCoord, lCoord)`, stacked as rows, are a left inverse of the frames
+`(k, ι, l)`, stacked as columns. -/
+private theorem fromRows_coord_mul_fromCols_frame :
+    fromRows (fromRows D.kCoord D.ιCoord) D.lCoord * fromCols (fromCols D.k D.ι) D.l = 1 := by
+  rw [fromRows_mul_fromCols, fromRows_mul_fromCols, fromRows_mul, mul_fromCols]
+  simp
+
 /-- **The frames span**: `k kCoord + ι ιCoord + l lCoord = 1`, that is every vector is
 `y = l a + ι w + k b` with `a = lCoord y`, `w = ιCoord y`, `b = kCoord y`. -/
 theorem k_mul_kCoord_add_ι_mul_ιCoord_add_l_mul_lCoord [DecidableEq n] :
@@ -371,10 +384,7 @@ theorem k_mul_kCoord_add_ι_mul_ιCoord_add_l_mul_lCoord [DecidableEq n] :
   have h_card : Fintype.card ((p ⊕ n₀) ⊕ p) = Fintype.card n := by
     simp only [Fintype.card_sum, D.card_eq]
     ring
-  have h :
-      fromRows (fromRows D.kCoord D.ιCoord) D.lCoord * fromCols (fromCols D.k D.ι) D.l = 1 := by
-    rw [fromRows_mul_fromCols, fromRows_mul_fromCols, fromRows_mul, mul_fromCols]
-    simp
+  have h := D.fromRows_coord_mul_fromCols_frame
   rwa [mul_eq_one_comm_of_card_eq _ _ _ h_card, fromCols_mul_fromRows, fromCols_mul_fromRows] at h
 
 /-- Every matrix `M` with `n` rows is `k (kCoord M) + ι (ιCoord M) + l (lCoord M)`. -/
@@ -810,10 +820,7 @@ theorem det_eq_of_mul_k :
   set G := ((g : GL n R) : Matrix n n R)
   -- The coordinates `(kCoord, ιCoord, lCoord)`, stacked as rows, invert the frames `(k, ι, l)`,
   -- stacked as columns.
-  have hQP : fromRows (fromRows D.kCoord D.ιCoord) D.lCoord * fromCols (fromCols D.k D.ι) D.l =
-      1 := by
-    rw [fromRows_mul_fromCols, fromRows_mul_fromCols, fromRows_mul, mul_fromCols]
-    simp [ιCoord_mul_k, ιCoord_mul_ι, ιCoord_mul_l, fromBlocks_one]
+  have hQP := D.fromRows_coord_mul_fromCols_frame
   have hPQ : fromCols (fromCols D.k D.ι) D.l * fromRows (fromRows D.kCoord D.ιCoord) D.lCoord =
       1 := by
     simp [fromCols_mul_fromRows, D.k_mul_kCoord_add_ι_mul_ιCoord_add_l_mul_lCoord]
@@ -1211,6 +1218,7 @@ theorem det_levi (x : GL p R × unitaryGroupOf A₀) :
 variable [Invertible (2 : R)] {j : Rˣ} (hj : star (j : R) = -j)
 
 /-- **The unipotent elements have determinant one**: `det n(c, b) = 1`. -/
+@[simp]
 theorem det_unipotent (c : Matrix n₀ p R) (b : Matrix p p R) :
     ((D.unipotent hj c b : GL n R) : Matrix n n R).det = 1 := by
   rw [D.det_eq_of_mul_k _ 1 (by rw [unipotent_mul_k, Units.val_one, Matrix.mul_one]),
