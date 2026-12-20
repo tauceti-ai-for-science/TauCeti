@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import TauCeti.RepresentationTheory.DiscreteSeries.MaximalCompact
 import TauCeti.Topology.Algebra.ContinuousMulEquiv
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
 
 /-!
 # The maximal compact subgroup `K_ε` is `U(p) × U(q)`
@@ -29,6 +30,8 @@ The blocks are indexed by `{i // ε i = 1}` and `{i // ¬ε i = 1}` and put toge
 * `TauCeti.Fock.measurePreserving_maxCompactBlocksEquiv`: it preserves normalized Haar measure.
 * `TauCeti.Fock.integral_haarProb_maxCompact`: an integral over `K_ε` is the double integral over
   `U(p)` and `U(q)`.
+* `TauCeti.Fock.indefiniteUnitaryGroupEquiv_mem_maxCompact_iff`: sorting the indices of `ε`
+  carries `U(p, q)` into `K_ε` exactly on its unitary elements.
 
 ## Provenance
 
@@ -39,6 +42,11 @@ Adapted from `grh-lean` (https://github.com/lsernau/grh-lean, commit
 `New.measurePreserving_signBlocksHom` and `New.integral_haarK_eq_integral_signBlocksHom`. Here the
 homomorphism is an isomorphism of topological groups, and the integral formula holds for integrable
 functions with values in a normed space.
+`indefiniteUnitaryGroupEquiv_mem_maxCompact_iff` is used in the proof of
+`New.Exchange.exists_isometry_fock_functional_eq_zero` in
+`src/New/Determinant/Exchange/NegativeIndices.lean` of
+https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6` (Apache 2.0,
+descended from grh-lean).
 -/
 
 public section
@@ -144,5 +152,17 @@ theorem integral_haarProb_maxCompact {E : Type*} [NormedAddCommGroup E] [NormedS
   have h_mp := measurePreserving_maxCompactBlocksEquiv ε
   rw [← h_mp.integral_comp h_emb]
   exact integral_prod _ ((h_mp.integrable_comp_emb h_emb).2 hφ)
+
+/-- An element of `U(p, q)` goes into the maximal compact subgroup of `U(ε)` exactly when it is
+unitary for the definite form. -/
+theorem indefiniteUnitaryGroupEquiv_mem_maxCompact_iff
+    {g : TauCeti.Matrix.indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ} :
+    (indefiniteUnitaryGroupEquiv ε g : GL ι ℂ) ∈ maxCompact ε ↔
+      (g : GL ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ) ∈
+        unitarySubgroup (GL ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ) := by
+  rw [mem_maxCompact_iff, and_iff_right (indefiniteUnitaryGroupEquiv ε g).prop,
+    coe_indefiniteUnitaryGroupEquiv,
+    ← Equiv.map_reindexGL_unitarySubgroup (Equiv.sumCompl fun i ↦ ε i = 1) ℂ,
+    Equiv.mem_map_reindexGL_iff, Equiv.reindexGL_symm_apply_reindexGL]
 
 end TauCeti.Fock

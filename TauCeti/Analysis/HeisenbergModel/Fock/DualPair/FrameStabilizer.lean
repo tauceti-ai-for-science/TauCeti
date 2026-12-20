@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.Analysis.HeisenbergModel.Fock.DualPair.NegativeRotations
-public import TauCeti.RepresentationTheory.DiscreteSeries.MaximalCompact
+public import TauCeti.RepresentationTheory.DiscreteSeries.MaximalCompact.Blocks
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.HeisenbergModel.Fock.CompactAction
@@ -39,11 +39,6 @@ together (`TauCeti.Fock.exists_forall_pairWeil_left_apply_eq_imp_eq_zero`).
 * `TauCeti.Fock.exists_forall_pairWeil_left_apply_eq_imp_eq_zero`: the compact stabilizer of a
   moved frame has no nonzero invariant functional.
 
-## Main definitions
-
-* `TauCeti.Fock.ofIndefiniteUnitaryGroup`: the embedding `U(p, q) → U(ε)` given by sorting the
-  indices of `ε` into positive ones `p` and the others `q`.
-
 ## Attribution
 
 Adapted from `New.Exchange.exists_isometry_fock_functional_eq_zero` in
@@ -54,8 +49,8 @@ infinite places of a CM field and a group element placed at one of them; here th
 the Fock space of one place and any signs `ε`. The source asks `ε` to have exactly `card b` more
 negative signs than the columns; here an inequality suffices. The source chooses `u` by Witt's
 theorem; here it comes from
-`Matrix.exists_indefiniteUnitaryGroup_forall_exists_negativeLineRotation_mul_eq_self`, after sorting
-the indices of `ε` into positive and negative ones.
+`Matrix.exists_indefiniteUnitaryGroup_forall_exists_negativeLineRotation_mul_eq_self`, carried to
+`U(ε)` by `TauCeti.Fock.indefiniteUnitaryGroupEquiv`.
 -/
 
 public section
@@ -135,63 +130,6 @@ theorem eq_zero_of_forall_pairWeil_left_apply_eq (γ γ' : ℤ)
   rw [Function.comp_apply, ← P.sum_homogeneousComponent, map_sum, map_sum]
   exact Finset.sum_eq_zero fun d _ ↦ hhom d _ (homogeneousComponent_isHomogeneous d P)
 
-/-! ### Sorting the signs -/
-
-omit [Fintype R] in
-variable (ε) in
-/-- Sorting the indices of `ε` into the positive ones and the others turns `diag ε` into the
-form `diag(1, -1)` of `U(p, q)`. -/
-theorem signMatrix_eq_submatrix_indefiniteDiagonal :
-    signMatrix ε = (indefiniteDiagonal {i // ε i = 1} {i // ¬ε i = 1} ℂ).submatrix
-      (Equiv.sumCompl fun i ↦ ε i = 1).symm (Equiv.sumCompl fun i ↦ ε i = 1).symm := by
-  rw [indefiniteDiagonal, submatrix_diagonal_equiv, signMatrix_eq_diagonal]
-  congr 1
-  funext i
-  rcases Int.units_eq_one_or (ε i) with hi | hi
-  · simp [Equiv.sumCompl_symm_apply_of_pos (p := fun i ↦ ε i = 1) hi, hi]
-  · have hi' : ¬ε i = 1 := by simp [hi]
-    simp [Equiv.sumCompl_symm_apply_of_neg (p := fun i ↦ ε i = 1) hi', hi]
-
-variable (ε) in
-/-- The embedding of `U(p, q)`, the unitary group of `diag(1, -1)` for the positive indices `p`
-of `ε` and the others `q`, into `U(ε)` that renumbers rows and columns by sorting the indices of
-`ε`. -/
-noncomputable def ofIndefiniteUnitaryGroup :
-    indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ →* unitaryGroup ε :=
-  ((Units.map (reindexAlgEquiv ℂ ℂ (Equiv.sumCompl fun i ↦ ε i = 1)).toMonoidHom).comp
-    (indefiniteUnitaryGroup _ _ ℂ).subtype).codRestrict _ fun g ↦ by
-    have hg := g.prop
-    rw [mem_unitaryGroupOf_iff] at hg
-    -- `reindex` is `submatrix` by definition.
-    have h : (((Units.map (reindexAlgEquiv ℂ ℂ (Equiv.sumCompl fun i ↦ ε i = 1)).toMonoidHom).comp
-        (indefiniteUnitaryGroup _ _ ℂ).subtype g : GL R ℂ) : Matrix R R ℂ) =
-        g.val.val.submatrix (Equiv.sumCompl fun i ↦ ε i = 1).symm
-          (Equiv.sumCompl fun i ↦ ε i = 1).symm := (rfl)
-    rw [mem_unitaryGroupOf_iff, signMatrix_eq_submatrix_indefiniteDiagonal, h,
-      star_eq_conjTranspose, conjTranspose_submatrix, submatrix_mul_equiv, submatrix_mul_equiv,
-      ← star_eq_conjTranspose, hg]
-
-/-- The matrix of the image of `g` is the matrix of `g` with rows and columns renumbered. -/
-@[simp]
-theorem coe_ofIndefiniteUnitaryGroup (g : indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ) :
-    ((ofIndefiniteUnitaryGroup ε g : GL R ℂ) : Matrix R R ℂ) =
-      g.val.val.submatrix (Equiv.sumCompl fun i ↦ ε i = 1).symm
-        (Equiv.sumCompl fun i ↦ ε i = 1).symm :=
-  -- `reindex` is `submatrix` by definition.
-  (rfl)
-
-/-- An element of `U(p, q)` that is also unitary for the definite form goes into the maximal
-compact subgroup of `U(ε)`. -/
-theorem ofIndefiniteUnitaryGroup_mem_maxCompact
-    {g : indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ}
-    (hg : g.val.val ∈ _root_.Matrix.unitaryGroup _ ℂ) :
-    (ofIndefiniteUnitaryGroup ε g : GL R ℂ) ∈ maxCompact ε := by
-  refine (mem_maxCompact_iff ε).2 ⟨(ofIndefiniteUnitaryGroup ε g).prop,
-    mem_unitarySubgroup_GL_iff_mem_unitaryGroup.2 ?_⟩
-  rw [coe_ofIndefiniteUnitaryGroup, _root_.Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose,
-    conjTranspose_submatrix, submatrix_mul_equiv, ← star_eq_conjTranspose,
-    _root_.Matrix.mem_unitaryGroup_iff.1 hg, submatrix_one_equiv]
-
 /-! ### Compact frame stabilizers -/
 
 /-- Let `X` be a frame whose Gram matrix `Xᴴ diag(ε) X` is not negative semidefinite, and let the
@@ -211,22 +149,22 @@ theorem exists_forall_exists_maxCompact_rotation {a b : Type*} [Fintype a] [Fint
           ((u : GL R ℂ) : Matrix R R ℂ) * X := by
   -- Sort the indices into positive and negative ones, so that `diag ε` becomes `diag(1, -1)`,
   -- and transport the negative-line rotations of `U(p, q)` along the sorting `e`.
-  set e : R ≃ {i // ε i = 1} ⊕ {i // ¬ε i = 1} := (Equiv.sumCompl fun i ↦ ε i = 1).symm
+  set e : {i // ε i = 1} ⊕ {i // ¬ε i = 1} ≃ R := Equiv.sumCompl fun i ↦ ε i = 1
   have he_pos {i : R} (hi : ε i ≠ -1) :
-      e i = Sum.inl ⟨i, (Int.units_eq_one_or _).resolve_right hi⟩ :=
+      e.symm i = Sum.inl ⟨i, (Int.units_eq_one_or _).resolve_right hi⟩ :=
     Equiv.sumCompl_symm_apply_of_pos _
-  let X' : Matrix ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) b ℂ := X.submatrix e.symm id
-  have hX' : ¬ (-(X'ᴴ * indefiniteDiagonal {i // ε i = 1} {i // ¬ε i = 1} ℂ * X') :
-      Matrix b b ℂ).PosSemidef := by
-    rw [signMatrix_eq_submatrix_indefiniteDiagonal, indefiniteDiagonal, submatrix_diagonal_equiv,
-      ← reindex_refl_refl (_ * _ * X), ← conjTranspose_reindex_mul_diagonal_mul_reindex] at hX
-    simpa [X', e, indefiniteDiagonal] using hX
+  let X' : Matrix ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) b ℂ := X.submatrix e id
+  have hXX' : X = X'.submatrix e.symm id := by simp [X']
+  have hgram : X'ᴴ * indefiniteDiagonal _ _ ℂ * X' = Xᴴ * signMatrix ε * X := by
+    conv_rhs => rw [hXX', signMatrix_eq_reindex_indefiniteDiagonal, reindex_apply,
+      conjTranspose_submatrix, submatrix_mul_equiv, submatrix_mul_equiv, submatrix_id_id]
+  have hX' : ¬ (-(X'ᴴ * indefiniteDiagonal _ _ ℂ * X') : Matrix b b ℂ).PosSemidef := by rwa [hgram]
   have hcard' : Fintype.card b + Fintype.card a ≤ Fintype.card {i // ¬ε i = 1} := by
     simpa [Int.units_ne_iff_eq_neg] using hcard
   obtain ⟨u', hu'⟩ :=
     exists_indefiniteUnitaryGroup_forall_exists_negativeLineRotation_mul_eq_self X' hX' hcard'
-  refine ⟨ofIndefiniteUnitaryGroup ε u', fun Y ↦ ?_⟩
-  obtain ⟨r, hr, hrot⟩ := hu' (Y.submatrix e.symm id)
+  refine ⟨indefiniteUnitaryGroupEquiv ε u', fun Y ↦ ?_⟩
+  obtain ⟨r, hr, hrot⟩ := hu' (Y.submatrix e id)
   let D' : Matrix ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ :=
     fromBlocks 0 0 0 (vecMulVec (star r) r)
   have hval (z : unitary ℂ) :
@@ -235,33 +173,34 @@ theorem exists_forall_exists_maxCompact_rotation {a b : Type*} [Fintype a] [Fint
     rw [val_negativeLineRotation, ← fromBlocks_one, fromBlocks_smul, fromBlocks_add]
     simp
   -- The rotation by `-1` fixes the test matrix, so `D'` kills it.
-  have hD' : D' * Y.submatrix e.symm id = 0 := by
+  have hD' : D' * Y.submatrix e id = 0 := by
     have h := (hrot ⟨-1, by simp [Unitary.mem_iff]⟩).2.2.2
     rw [hval, Matrix.add_mul, Matrix.one_mul, add_eq_left, Matrix.smul_mul, smul_eq_zero] at h
     exact h.resolve_left (by norm_num)
   -- Products with the transported matrices are computed in the sorted coordinates.
   have hsubX (M : Matrix ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ) :
-      M.submatrix e e * X = (M * X').submatrix e id := by
-    conv_lhs => rw [show X = X'.submatrix e id by simp [X']]
-    exact submatrix_mul_equiv _ _ _ _ _
-  refine ⟨D'.submatrix e e, fun i j hij ↦ ?_, ?_, fun η ↦ ?_⟩
+      M.submatrix e.symm e.symm * X = (M * X').submatrix e.symm id := by
+    rw [hXX', submatrix_mul_equiv]
+  refine ⟨D'.submatrix e.symm e.symm, fun i j hij ↦ ?_, ?_, fun η ↦ ?_⟩
   · rcases hij with hi | hj
     · rw [submatrix_apply, he_pos hi]
-      rcases e j with _ | _ <;> simp [D']
+      rcases e.symm j with _ | _ <;> simp [D']
     · rw [submatrix_apply, he_pos hj]
-      rcases e i with _ | _ <;> simp [D']
-  · conv_lhs => rw [show Y = (Y.submatrix e.symm id).submatrix e id by simp]
+      rcases e.symm i with _ | _ <;> simp [D']
+  · conv_lhs => rw [show Y = (Y.submatrix e id).submatrix e.symm id by simp]
     rw [submatrix_mul_equiv, hD']
     simp
   · let z : unitary ℂ := ⟨η, Circle.coe_mem_unitary η⟩
     obtain ⟨hu, hdet, hfix, -⟩ := hrot z
     let ρ := negativeLineRotation (p := {i // ε i = 1}) r hr z
-    refine ⟨ofIndefiniteUnitaryGroup ε ρ, ofIndefiniteUnitaryGroup_mem_maxCompact hu, ?_, ?_, ?_⟩
-    · rw [coe_ofIndefiniteUnitaryGroup, hval]
+    refine ⟨indefiniteUnitaryGroupEquiv ε ρ, indefiniteUnitaryGroupEquiv_mem_maxCompact_iff.2
+      (mem_unitarySubgroup_GL_iff_mem_unitaryGroup.2 hu), ?_, ?_, ?_⟩
+    · rw [coe_indefiniteUnitaryGroupEquiv, Equiv.coe_reindexGL, hval]
       simp [z, e, submatrix_add, submatrix_smul, submatrix_one_equiv]
-    · rw [coe_ofIndefiniteUnitaryGroup, det_submatrix_equiv_self, hdet]
-    · rw [coe_ofIndefiniteUnitaryGroup, coe_ofIndefiniteUnitaryGroup, ← Matrix.mul_assoc,
-        submatrix_mul_equiv, hsubX, hsubX, Matrix.mul_assoc, hfix]
+    · rw [coe_indefiniteUnitaryGroupEquiv, Equiv.coe_reindexGL, det_submatrix_equiv_self, hdet]
+    · rw [coe_indefiniteUnitaryGroupEquiv, coe_indefiniteUnitaryGroupEquiv, Equiv.coe_reindexGL,
+        Equiv.coe_reindexGL, ← Matrix.mul_assoc, submatrix_mul_equiv, hsubX, hsubX,
+        Matrix.mul_assoc, hfix]
 
 /-- Let `X` be a frame whose Gram matrix `Xᴴ diag(ε) X` is not negative semidefinite, and let the
 negative signs of `ε` be at least as many as the columns of `X` and the negative columns

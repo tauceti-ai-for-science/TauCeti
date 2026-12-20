@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 public import TauCeti.Analysis.HeisenbergModel.WeilOperators
 public import TauCeti.Analysis.Matrix.IndefiniteUnitaryGroup
 public import TauCeti.LinearAlgebra.Matrix.IndefiniteUnitaryGroup.NoncompactPart
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.SecondCountable
 import TauCeti.Analysis.Matrix.DeterminantBound.L2OpNorm
@@ -23,6 +24,8 @@ import TauCeti.Analysis.Matrix.IndefiniteUnitaryGroup.MeasurePreserving
 import TauCeti.Analysis.HeisenbergModel.Transport
 import TauCeti.Analysis.Normed.Ring.Units
 import TauCeti.MeasureTheory.Function.Lp.SMulMeasure
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
+import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # The Fock model of `U(ε)`: datum, vacuum and multiplier
@@ -50,8 +53,10 @@ jointly continuous representation `ω_ε` of `U(ε)` on the Fock space `𝓕(ε)
 
 ## Main definitions
 
-* `TauCeti.Fock.unitaryGroup`: the group `U(ε)`, with topological group isomorphism
-  `TauCeti.Fock.signMatrixEquiv : U(diag ε)(ℂ) ≃ₜ* U(ε)`.
+* `TauCeti.Fock.unitaryGroup`: the group `U(ε)`, with topological group isomorphisms
+  `TauCeti.Fock.signMatrixEquiv : U(diag ε)(ℂ) ≃ₜ* U(ε)` and
+  `TauCeti.Fock.indefiniteUnitaryGroupEquiv : U(p, q) ≃ₜ* U(ε)`, the second sorting the indices
+  of `ε` into the positive ones and the others along `Equiv.sumCompl`.
 * `TauCeti.Fock.blockDiagonalSubalgebra`: the algebra of block diagonal matrices for the
   sign blocks of `ε`, the centralizer of `signMatrix ε`.
 * `TauCeti.Fock.diagTorus`: the diagonal torus of `U(ε)`, `diag t` for `t : ι → Circle`, with
@@ -108,6 +113,11 @@ The subalgebra `blockDiagonalSubalgebra` and the diagonal torus `diagTorus` belo
 `New.blockDiagAlg` and `New.diagTorus` in `src/Lib/DiscreteSeries/FlenstedJensen/Defs.lean`
 (grh-lean at 72fead1), and `mem_blockDiagonalSubalgebra_iff_exists_fromBlocks` follows
 `New.exists_eq_signBlocks` in `src/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean` there.
+`indefiniteUnitaryGroupEquiv` packages the sorting of signs in the proof of
+`New.Exchange.exists_isometry_fock_functional_eq_zero` in
+`src/New/Determinant/Exchange/NegativeIndices.lean` of
+https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6` (Apache 2.0,
+descended from grh-lean).
 
 ## References
 
@@ -214,6 +224,70 @@ variable (ε) in
 theorem coe_signMatrixEquiv_symm (u : unitaryGroup ε) :
     ((signMatrixEquiv ε).symm u : GL ι ℂ) = u :=
   MulEquiv.subgroupCongr_symm_apply (congrArg unitaryGroupOf (signMatrix_eq_diagonal ε)).symm u
+
+omit [Fintype ι] in
+variable (ε) in
+/-- Sorting the indices of `ε` into the positive ones and the others turns the form `diag(1, -1)`
+of `U(p, q)` into `diag ε`. -/
+theorem signMatrix_eq_reindex_indefiniteDiagonal :
+    signMatrix ε = reindex (Equiv.sumCompl fun i ↦ ε i = 1) (Equiv.sumCompl fun i ↦ ε i = 1)
+      (LieAlgebra.Orthogonal.indefiniteDiagonal {i // ε i = 1} {i // ¬ε i = 1} ℂ) := by
+  rw [LieAlgebra.Orthogonal.indefiniteDiagonal, reindex_apply, submatrix_diagonal_equiv,
+    signMatrix_eq_diagonal]
+  congr 1
+  funext i
+  rcases Int.units_eq_one_or (ε i) with hi | hi
+  · simp [Equiv.sumCompl_symm_apply_of_pos (p := fun i ↦ ε i = 1) hi, hi]
+  · have hi' : ¬ε i = 1 := by simp [hi]
+    simp [Equiv.sumCompl_symm_apply_of_neg (p := fun i ↦ ε i = 1) hi', hi]
+
+/-- Sorting the indices of `ε` maps an element of `GL` into `U(ε)` exactly when it lies in
+`U(p, q)`. -/
+theorem reindexGL_sumCompl_mem_unitaryGroup_iff
+    {g : GL ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ} :
+    (Equiv.sumCompl fun i ↦ ε i = 1).reindexGL ℂ g ∈ unitaryGroup ε ↔
+      g ∈ TauCeti.Matrix.indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ := by
+  rw [unitaryGroup, signMatrix_eq_reindex_indefiniteDiagonal]
+  exact Equiv.reindexGL_mem_unitaryGroupOf_iff
+
+/-- Unsorting the indices of `ε` maps an element of `GL ι ℂ` into `U(p, q)` exactly when it lies
+in `U(ε)`. -/
+theorem reindexGL_sumCompl_symm_mem_indefiniteUnitaryGroup_iff {g : GL ι ℂ} :
+    (Equiv.sumCompl fun i ↦ ε i = 1).symm.reindexGL ℂ g ∈
+        TauCeti.Matrix.indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ ↔
+      g ∈ unitaryGroup ε := by
+  rw [← reindexGL_sumCompl_mem_unitaryGroup_iff, Equiv.reindexGL_apply_symm_reindexGL]
+
+variable (ε) in
+/-- The isomorphism `U(p, q) ≃ₜ* U(ε)`, for the positive indices `p` of `ε` and the others `q`,
+that renumbers rows and columns along `Equiv.sumCompl`. -/
+noncomputable def indefiniteUnitaryGroupEquiv :
+    TauCeti.Matrix.indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ ≃ₜ* unitaryGroup ε where
+  toFun g := ⟨(Equiv.sumCompl fun i ↦ ε i = 1).reindexGL ℂ g,
+    reindexGL_sumCompl_mem_unitaryGroup_iff.2 g.property⟩
+  invFun g := ⟨(Equiv.sumCompl fun i ↦ ε i = 1).symm.reindexGL ℂ g,
+    reindexGL_sumCompl_symm_mem_indefiniteUnitaryGroup_iff.2 g.property⟩
+  left_inv _ := Subtype.ext (Equiv.reindexGL_symm_apply_reindexGL _ _ _)
+  right_inv _ := Subtype.ext (Equiv.reindexGL_apply_symm_reindexGL _ _ _)
+  map_mul' _ _ := Subtype.ext (map_mul _ _ _)
+  continuous_toFun := (Equiv.continuous_reindexGL.comp continuous_subtypeVal).subtype_mk _
+  continuous_invFun := (Equiv.continuous_reindexGL.comp continuous_subtypeVal).subtype_mk _
+
+/-- The image of `g` is `g` reindexed along `Equiv.sumCompl`. -/
+@[simp]
+theorem coe_indefiniteUnitaryGroupEquiv
+    (g : TauCeti.Matrix.indefiniteUnitaryGroup {i // ε i = 1} {i // ¬ε i = 1} ℂ) :
+    (indefiniteUnitaryGroupEquiv ε g : GL ι ℂ) =
+      (Equiv.sumCompl fun i ↦ ε i = 1).reindexGL ℂ g := by
+  simp [indefiniteUnitaryGroupEquiv]
+
+/-- The preimage of `g` is `g` reindexed along the inverse of `Equiv.sumCompl`. -/
+@[simp]
+theorem coe_indefiniteUnitaryGroupEquiv_symm (g : unitaryGroup ε) :
+    ((indefiniteUnitaryGroupEquiv ε).symm g : GL ({i // ε i = 1} ⊕ {i // ¬ε i = 1}) ℂ) =
+      (Equiv.sumCompl fun i ↦ ε i = 1).symm.reindexGL ℂ g := by
+  conv_rhs => rw [← (indefiniteUnitaryGroupEquiv ε).apply_symm_apply g]
+  rw [coe_indefiniteUnitaryGroupEquiv, Equiv.reindexGL_symm_apply_reindexGL]
 
 /-- `U(ε)` is locally compact, being a closed subset of the matrices. -/
 instance : LocallyCompactSpace (unitaryGroup ε) :=
