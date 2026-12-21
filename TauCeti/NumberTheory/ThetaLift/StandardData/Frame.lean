@@ -245,12 +245,10 @@ theorem standardRowDatum_integralFrame_triangular (QA : TauCeti.IntegralFrame O 
       O.standardRowDatum χ
           (of fun i j ↦ ⟨(y.map Subtype.val * QA.dualI) i (σ' j),
             Matrix.mul_apply_mem (fun i k ↦ (y i k).property) QA.mem_dualI i (σ' j)⟩)
-          (of fun i j ↦ (fromCols QX.K (fromCols QX.I QX.L) *
-            (fromRows (of fun _ : Unit ↦ Sum.elim (fun _ ↦ α) (Sum.elim r fun _ ↦ c₂))
-              (fromRows (fromCols 0 (fromCols Y (of fun i _ ↦ v i)))
-                (of fun _ : Unit ↦ Sum.elim 0 (Sum.elim 0 fun _ ↦ c₃))) :
-                  Matrix (Unit ⊕ (m ⊕ Unit)) (Unit ⊕ (n ⊕ Unit)) A) *
-            fromRows QA.dualK (fromRows QA.dualI QA.dualL) : Matrix m' n' A) i (σ' j)) =
+          (of fun i j ↦ (QX.K * of (fun _ _ ↦ α) * QA.dualK +
+            (QX.K * of (fun _ j ↦ r j) + QX.I * Y) * QA.dualI +
+              (QX.K * of (fun _ _ ↦ c₂) + QX.I * of (fun i _ ↦ v i) + QX.L * of (fun _ _ ↦ c₃)) *
+                QA.dualL : Matrix m' n' A) i (σ' j)) =
         (χ u)⁻¹ * ((if (∀ j, r j ∈ O) ∧ c₂ ∈ O ∧ ∀ i, v i ∈ O then 1 else 0) *
           O.invExtend χ α * O.invExtend χ c₃ *
             O.standardRowDatum χ (of fun i j ↦ y i (σ j)) (of fun i j ↦ Y i (σ j))) := by
@@ -297,6 +295,20 @@ theorem standardRowDatum_integralFrame_triangular (QA : TauCeti.IntegralFrame O 
     fromRows (of fun _ : Unit ↦ Sum.elim (fun _ ↦ α) (Sum.elim r fun _ ↦ c₂))
       (fromRows (fromCols 0 (fromCols Y (of fun i _ ↦ v i)))
         (of fun _ : Unit ↦ Sum.elim 0 (Sum.elim 0 fun _ ↦ c₃)))
+  -- The point is `P_X T Q_A^∨`, multiplying out the blocks.
+  have h_blocks : QX.K * of (fun _ _ ↦ α) * QA.dualK +
+      (QX.K * of (fun _ j ↦ r j) + QX.I * Y) * QA.dualI +
+        (QX.K * of (fun _ _ ↦ c₂) + QX.I * of (fun i _ ↦ v i) + QX.L * of (fun _ _ ↦ c₃)) *
+          QA.dualL = fromCols QX.K (fromCols QX.I QX.L) * T * QF := by
+    have hT_blocks : T = fromRows (fromCols (of fun _ _ ↦ α) (fromCols (of fun _ j ↦ r j)
+        (of fun _ _ ↦ c₂))) (fromRows (fromCols 0 (fromCols Y (of fun i _ ↦ v i)))
+          (fromCols 0 (fromCols 0 (of fun _ _ ↦ c₃)))) := by
+      ext i j
+      rcases i with _ | i | _ <;> rcases j with _ | j | _ <;> simp [T]
+    rw [hT_blocks]
+    simp only [QF, fromCols_mul_fromRows, mul_fromCols, Matrix.mul_zero,
+      Matrix.zero_mul, zero_add, Matrix.add_mul, Matrix.mul_assoc]
+    abel
   have hT : T.submatrix id e = fromRows (of fun _ : Unit ↦ Sum.elim (fun j ↦ r (σ (.inl j)))
       (Sum.elim (fun _ ↦ α) (Sum.elim (fun j ↦ r (σ (.inr j))) fun _ ↦ c₂)))
         (fromRows (fromCols (of fun i j ↦ Y i (σ (.inl j)))
@@ -309,9 +321,12 @@ theorem standardRowDatum_integralFrame_triangular (QA : TauCeti.IntegralFrame O 
         Matrix b (b ⊕ m') O) = fromCols ys.toCols₁ (fromCols 0 (fromCols ys.toCols₂ 0)) * R := by
     ext i j
     simp [R, QF, ys, e, Matrix.mul_apply, Fintype.sum_sum_type, ← Equiv.sum_comp σ]
-  have h_pt : (of fun i j ↦ (fromCols QX.K (fromCols QX.I QX.L) * T *
-      fromRows QA.dualK (fromRows QA.dualI QA.dualL) : Matrix m' n' A) i (σ' j)) =
+  have h_pt : (of fun i j ↦ (QX.K * of (fun _ _ ↦ α) * QA.dualK +
+      (QX.K * of (fun _ j ↦ r j) + QX.I * Y) * QA.dualI +
+        (QX.K * of (fun _ _ ↦ c₂) + QX.I * of (fun i _ ↦ v i) + QX.L * of (fun _ _ ↦ c₃)) *
+          QA.dualL : Matrix m' n' A) i (σ' j)) =
         G.map Subtype.val * T.submatrix id e * R.map Subtype.val := by
+    rw [h_blocks]
     have hR : R.map Subtype.val = QF.submatrix e σ' := by
       ext
       simp [R]

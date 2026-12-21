@@ -90,6 +90,24 @@ theorem adelicFramesAt_homTarget_one_homTargetScaling :
     conjTranspose_nonsing_inv, conjTranspose_conjTranspose, nonsing_inv_mul _ (isUnits_det_units _),
     h_inf, h_fin, diagonal_transpose, transpose_one]
 
+/-- The finite frames of the induced splitting of `Hom(T, V)`, seen from `1`, scaled by
+`1 ⊗ (x_T*)ᵀ` and read through a ring map `π` to a commutative ring, take `(a, b, y)` to the
+`n × m` matrix `l a + k b + ι y` of the finite frames of `D`. -/
+theorem adelicFramesAt_homTarget_one_homTargetScaling_snd_map_mulVec {R : Type*} [CommRing R]
+    {π : 𝔸ᶠ[E] →+* R} (a b : p × m → R) (y : n₀ × m → R) :
+    ((D.homTarget T).adelicFramesAt 1 (T.homTargetScaling p)).2.map π *ᵥ
+        Sum.elim (Sum.elim a b) y =
+      fun q ↦ (D.finiteSplitting.l.map π * of (fun c j ↦ a (c, j)) +
+        D.finiteSplitting.k.map π * of (fun c j ↦ b (c, j)) +
+          D.finiteSplitting.ι.map π * of (fun d j ↦ y (d, j))) q.1 q.2 := by
+  rw [adelicFramesAt_homTarget_one_homTargetScaling]
+  ext ⟨i, j⟩
+  simp only [mulVec, dotProduct, map_apply, Fintype.sum_sum_type, fromCols_apply_inl,
+    Sum.elim_inl, kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero,
+    apply_ite π, map_zero, Fintype.sum_prod_type, ite_mul, zero_mul, Finset.sum_ite_eq,
+    Finset.mem_univ, ↓reduceIte, fromCols_apply_inr, Sum.elim_inr, Matrix.add_apply,
+    Matrix.mul_apply, of_apply]
+
 /-- **The induced splitting of maps into a base-adapted space is adapted**: if `D` is
 base-adapted, the point `1` is adapted to the scaling `t = 1 ⊗ (x_T*)ᵀ` for the induced splitting
 of `Hom(T, V)` over `Hom(T, V₀)`. -/
