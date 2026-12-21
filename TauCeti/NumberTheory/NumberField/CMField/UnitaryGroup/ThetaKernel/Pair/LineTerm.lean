@@ -7,6 +7,8 @@ module
 
 public import TauCeti.MeasureTheory.Measure.Haar.DistribChar.Matrix
 public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.SpaceOfData.ZeroTerm.Adapted.LocalDatum
+public import TauCeti.NumberTheory.NumberField.CMField.UnitaryGroup.ThetaKernel.Pair.PlaneDatum
+public import TauCeti.NumberTheory.ThetaLift.StandardData.Frame
 import Mathlib.MeasureTheory.Integral.Pi
 import TauCeti.Algebra.Group.AddChar.Basic
 import TauCeti.Analysis.Complex.Circle.BigOperators
@@ -96,6 +98,43 @@ theorem sliceDatum_comp_apply_eq_prod_setIntegral_mul_of_mulVec (h : ReadsAt O A
   rw [sliceDatum_comp_apply_eq_integral W μ h hμ hΨ, ← he.integral_comp']
   simp only [e, MeasurableEquiv.coe_mk, Equiv.coe_fn_mk, h_factor, integral_mul_const,
     integral_fintype_prod_eq_prod, integral_indicator h.isOpen.measurableSet]
+
+section PlaneRow
+
+variable {E : Type} [Field E] [NumberField E] [IsCMField E] {F : Type*} [CommRing F]
+  [TopologicalSpace F] {O : Subring F} {A : Set (HeightOneSpectrum (𝓞 E))} {π : 𝔸ᶠ[E] →+* F}
+  {n n' b m m' : Type*} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] [Fintype b]
+  [DecidableEq b] [Fintype m] [DecidableEq m] [Fintype m'] [DecidableEq m'] {s : n → ℤˣ}
+  {s' : n' → ℤˣ} {S : FramedHermitianSpace E s} {S' : FramedHermitianSpace E s'}
+  {D : IsotropicSplitting S'.gram S.gram Unit} (hD : IsBaseAdapted S' S D) (h : ReadsAt O A π)
+  (σ : b ⊕ m' ≃ n') (y : Matrix b n O) (χ : MulChar O ℂ) (hχ : IsLocallyConstant χ)
+
+open scoped Classical in
+/-- **The plane row datum in two integral frames.** Let `D` split `S′` over `S` along a line, with
+adapted frame `Q_A = (K_A | I_A | L_A)` and dual frame `(K_A^∨; I_A^∨; L_A^∨)`, and let
+`Q_X = (K | I | L)` be an integral frame of `O^{m′}` along a line, with core `m`. For coordinates
+`σ_X : b ⊕ m ≃ n` of `S` there is a unit `u` of `O` such that the plane row datum of `y` at the
+matrix `K α K_A^∨ + (K r + I Y) I_A^∨ + (K c₂ + I v + L c₃) L_A^∨` is
+`χ⁻¹(u) χ⁻¹(α) χ⁻¹(c₃)` times the standard row datum of `y` at `Y` (both read in the coordinates
+`σ_X`) if `r`, `c₂` and `v` are integral, and `0` otherwise. -/
+theorem planeRowDatum_apply_integralFrame (QX : IntegralFrame O m' m Unit) (σX : b ⊕ m ≃ n) :
+    ∃ u : Oˣ, ∀ (α c₂ c₃ : F) (r : n → F) (Y : Matrix m n F) (v : m → F),
+      (planeRowDatum hD h σ y χ hχ : LocallyConstant (m' × n' → F) ℂ)
+          (fun q ↦ (QX.K * of (fun _ _ ↦ α) * (adaptedFrame hD h).dualK +
+            (QX.K * of (fun _ j ↦ r j) + QX.I * Y) * (adaptedFrame hD h).dualI +
+              (QX.K * of (fun _ _ ↦ c₂) + QX.I * of (fun i _ ↦ v i) + QX.L * of (fun _ _ ↦ c₃)) *
+                (adaptedFrame hD h).dualL : Matrix m' n' F) q.1 q.2) =
+        (χ u)⁻¹ * ((if (∀ j, r j ∈ O) ∧ c₂ ∈ O ∧ ∀ i, v i ∈ O then 1 else 0) *
+          O.invExtend χ α * O.invExtend χ c₃ *
+            O.standardRowDatum χ (of fun i j ↦ y i (σX j)) (of fun i j ↦ Y i (σX j))) := by
+  obtain ⟨u, hu⟩ := O.standardRowDatum_integralFrame_triangular χ (adaptedFrame hD h) QX σ σX y
+  -- The plane row datum is the standard row datum of `y I_A^∨`, read in the coordinates `σ`.
+  refine ⟨u, fun α c₂ c₃ r Y v ↦ ?_⟩
+  rw [planeRowDatum_apply, ← hu α c₂ c₃ r Y v]
+  congr 1
+  exact Matrix.ext fun i j ↦ Subtype.ext (coe_planeRow_apply hD h σ y i j)
+
+end PlaneRow
 
 end IsotropicSplitting
 
