@@ -16,7 +16,35 @@ import TauCeti.Analysis.Complex.Circle.BigOperators
 /-!
 # The terms along a line on plane data
 
-WIP
+This file collects the local computations of the terms along a line `λ₊(α)` on plane data
+(`ShortGRH/SiegelWeilAndRallisFormulasOnUnitaryGroups` §6.5 (b)). The term `λ₊(α)` on a named
+vacuum is a multiple of the named vacuum of a double slice
+(`TauCeti.IsotropicSplitting.lineTerm_realIntegrated_schrodingerOp_dataVacuum`); its value is an
+integral over the frame variable of the first slice of the plane row datum.
+
+* Changing variables in that integral by an integral frame `V ∈ GL_p(O)` of the frame variable,
+  the slice is a product of one dimensional integrals over `O` as soon as the integrand factors in
+  the new coordinates.
+* The plane row datum, at a matrix written in the adapted frame `Q_A` of `A` on the right and an
+  integral frame `Q_X` along a line on the left, is a constant times `χ⁻¹` of the two corner
+  coefficients times the standard row datum of the core, provided the other coefficients are
+  integral, and vanishes otherwise.
+
+## Main results
+
+* `TauCeti.IsotropicSplitting.sliceDatum_comp_apply_eq_prod_setIntegral_mul_of_mulVec`: the slice
+  of a function read through `π`, in an integral frame of the frame variable.
+* `TauCeti.IsotropicSplitting.planeRowDatum_apply_integralFrame`: the plane row datum in two
+  integral frames.
+
+## References
+
+Ported from the proof of `New.Exchange.exists_lineTerm_localDatum` in
+`src/Lib/SiegelWeil/Tower/LineGaussSums.lean` of
+https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6` (Apache 2.0,
+descended from https://github.com/lsernau/grh-lean), where the change of variables and the
+evaluation of the row datum are steps of one computation on the composite splitting
+`New.Exchange.lineTermSplitting`; here they are separate statements for any integral frames.
 -/
 
 public section

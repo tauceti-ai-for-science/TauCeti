@@ -26,6 +26,8 @@ The scaling `t` is `TauCeti.FramedHermitianSpace.homTargetScaling`.
 
 * `TauCeti.IsotropicSplitting.adelicFramesAt_homTarget_one_homTargetScaling`: the frames of the
   induced splitting seen from `1` and scaled by `t`.
+* `TauCeti.IsotropicSplitting.adelicFramesAt_homTarget_one_homTargetScaling_snd_map_mulVec`: the
+  finite frame vectors read through a ring homomorphism, `F(a, b, y) = l a + k b + ι y`.
 * `TauCeti.IsotropicSplitting.isAdapted_homTarget`: if `D` is base-adapted, `1` is adapted to `t`
   for the induced splitting of `Hom(T, V)`.
 
@@ -38,7 +40,9 @@ of the community Riemann Hypothesis repository
 descends from https://github.com/lsernau/grh-lean). The source has no target counterpart: it
 reaches the real part of the terms along a line through `New.Exchange.isAdapted_lineTermSplitting`
 in `src/Lib/SiegelWeil/Tower/LineTerms.lean` of that repository, the adaptedness of one composite
-splitting; here the composite is replaced by the two induced splittings.
+splitting; here the composite is replaced by the two induced splittings. The finite frame vectors
+read through `π` are used in the proof of `New.Exchange.exists_lineTerm_localDatum` in
+`src/Lib/SiegelWeil/Tower/LineGaussSums.lean` of the same repository and commit.
 -/
 
 public section
