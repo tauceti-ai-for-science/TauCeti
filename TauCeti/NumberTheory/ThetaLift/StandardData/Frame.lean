@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.LinearAlgebra.Matrix.IntegralFrame
 public import TauCeti.NumberTheory.ThetaLift.StandardData.Basic
 import Mathlib.LinearAlgebra.Determinant
 import TauCeti.LinearAlgebra.Matrix.Determinant.FromBlocks
@@ -35,6 +36,9 @@ under integral changes of frame, and evaluates it on block triangular matrices.
 
 * `Subring.standardRowDatum_mul_mul`: the datum in new frames of the rows and columns.
 * `Subring.standardRowDatum_triangular`: the datum at a block triangular matrix.
+* `Subring.standardRowDatum_integralFrame_triangular`: the datum of `y I^∨` at a block triangular
+  matrix read in the frames of two integral frames, the shape of the plane row datum at the points
+  of the terms along a line.
 
 ## References
 
@@ -46,7 +50,9 @@ https://github.com/leanprover-community/riemann-hypothesis at commit `bc0e48a9c6
 descended from https://github.com/lsernau/grh-lean). There they are stated for the column datum
 `χ⁻¹ det` of square matrices over a semilocal field, with one order of the blocks for each of the
 two terms along the line; here they are stated for the row datum over any subring, and one
-triangular shape covers both terms.
+triangular shape covers both terms. `standardRowDatum_integralFrame_triangular` combines the two
+as in `New.Exchange.stdRowDatum_frameAt_lineTermSplitting` of the same file, for the frames of the
+two induced splittings in place of the Kronecker form of the frame of one composite splitting.
 -/
 
 public section
@@ -216,5 +222,114 @@ theorem standardRowDatum_triangular (y : Matrix b (b ⊕ m) O) (c₁ c₂ c₃ :
     · rw [invExtend_of_notMem O χ hc₁, mul_zero, zero_mul, zero_mul]
     · rw [invExtend_of_notMem O χ hc₃, mul_zero, zero_mul]
     · rw [dite_eq_right hY, mul_zero]
+
+/-! ### Two integral frames -/
+
+variable {m' n n' : Type*} [Fintype m'] [DecidableEq m'] [Fintype n] [DecidableEq n] [Fintype n']
+  [DecidableEq n']
+
+open scoped Classical in
+/-- **The standard row datum in two integral frames.** Let `Q_A` be an integral frame of `n′`
+with core `n` along a line, and `Q_X` one of `m′` with core `m` along a line, with
+`σ′ : b ⊕ m′ ≃ n′` and `σ : b ⊕ m ≃ n`. Let `y` be an integral `b × n` matrix. There is a unit
+`u` of `O` such that the datum of `y I_A^∨` (read in the coordinates `σ′`) at `P_X T Q_A^∨` is
+`χ⁻¹(u) χ⁻¹(α) χ⁻¹(c₃)` times the datum of `y` at `Y` (both read in the coordinates `σ`) if `r`,
+`c₂` and `v` are integral, and `0` otherwise. Here `P_X = (K | I | L)` is the frame of `Q_X`,
+`Q_A^∨ = (K^∨; I^∨; L^∨)` the dual frame of `Q_A`, and `T` the block triangular matrix with rows
+`(α, r, c₂)`, `(0, Y, v)` and `(0, 0, c₃)` in the blocks of lines and cores; `χ⁻¹` is extended by
+zero off `O`. -/
+theorem standardRowDatum_integralFrame_triangular (QA : TauCeti.IntegralFrame O n' n Unit)
+    (QX : TauCeti.IntegralFrame O m' m Unit) (σ' : b ⊕ m' ≃ n') (σ : b ⊕ m ≃ n)
+    (y : Matrix b n O) :
+    ∃ u : Oˣ, ∀ (α c₂ c₃ : A) (r : n → A) (Y : Matrix m n A) (v : m → A),
+      O.standardRowDatum χ
+          (of fun i j ↦ ⟨(y.map Subtype.val * QA.dualI) i (σ' j),
+            Matrix.mul_apply_mem (fun i k ↦ (y i k).property) QA.mem_dualI i (σ' j)⟩)
+          (of fun i j ↦ (fromCols QX.K (fromCols QX.I QX.L) *
+            (fromRows (of fun _ : Unit ↦ Sum.elim (fun _ ↦ α) (Sum.elim r fun _ ↦ c₂))
+              (fromRows (fromCols 0 (fromCols Y (of fun i _ ↦ v i)))
+                (of fun _ : Unit ↦ Sum.elim 0 (Sum.elim 0 fun _ ↦ c₃))) :
+                  Matrix (Unit ⊕ (m ⊕ Unit)) (Unit ⊕ (n ⊕ Unit)) A) *
+            fromRows QA.dualK (fromRows QA.dualI QA.dualL) : Matrix m' n' A) i (σ' j)) =
+        (χ u)⁻¹ * ((if (∀ j, r j ∈ O) ∧ c₂ ∈ O ∧ ∀ i, v i ∈ O then 1 else 0) *
+          O.invExtend χ α * O.invExtend χ c₃ *
+            O.standardRowDatum χ (of fun i j ↦ y i (σ j)) (of fun i j ↦ Y i (σ j))) := by
+  -- The frame of the rows, from `QX`, and its inverse.
+  let G : Matrix m' (Unit ⊕ (m ⊕ Unit)) O := of fun i j ↦ ⟨_, QX.mem_P i j⟩
+  let G' : Matrix (Unit ⊕ (m ⊕ Unit)) m' O := of fun i j ↦ ⟨_, QX.mem_Q i j⟩
+  have hGG' : G * G' = 1 := by
+    ext i j
+    simpa [G, G', Matrix.mul_apply, Matrix.one_apply, apply_ite] using
+      congrFun (congrFun QX.P_mul_Q i) j
+  have hG'G : G' * G = 1 := by
+    ext i j
+    simpa [G, G', Matrix.mul_apply, Matrix.one_apply, apply_ite] using
+      congrFun (congrFun QX.Q_mul_P i) j
+  -- The columns `b ⊕ (k ⊕ (m ⊕ l))` of the triangular form, carried to the adapted columns
+  -- `k ⊕ (n ⊕ l)` of `QA` by `σ`.
+  let e : b ⊕ (Unit ⊕ (m ⊕ Unit)) ≃ Unit ⊕ (n ⊕ Unit) :=
+    (Equiv.sumAssoc b Unit (m ⊕ Unit)).symm.trans <|
+      ((Equiv.sumComm b Unit).sumCongr (Equiv.refl _)).trans <|
+        (Equiv.sumAssoc Unit b (m ⊕ Unit)).trans <|
+          (Equiv.refl Unit).sumCongr ((Equiv.sumAssoc b m Unit).symm.trans
+            (σ.sumCongr (Equiv.refl Unit)))
+  let QF : Matrix (Unit ⊕ (n ⊕ Unit)) n' A := fromRows QA.dualK (fromRows QA.dualI QA.dualL)
+  let PF : Matrix n' (Unit ⊕ (n ⊕ Unit)) A := fromCols QA.K (fromCols QA.I QA.L)
+  let R : Matrix (b ⊕ (Unit ⊕ (m ⊕ Unit))) (b ⊕ m') O :=
+    of fun i j ↦ ⟨QF (e i) (σ' j), QA.mem_Q _ _⟩
+  let R' : Matrix (b ⊕ m') (b ⊕ (Unit ⊕ (m ⊕ Unit))) O :=
+    of fun i j ↦ ⟨PF (σ' i) (e j), QA.mem_P _ _⟩
+  have hRR' : R * R' = 1 := by
+    ext i j
+    have h := congrFun (congrFun QA.Q_mul_P (e i)) (e j)
+    rw [Matrix.mul_apply, ← Equiv.sum_comp σ'] at h
+    simpa [R, R', QF, PF, Matrix.mul_apply, Matrix.one_apply, apply_ite, e.apply_eq_iff_eq,
+      -Fintype.sum_sum_type] using h
+  -- `R (1 ⊕ G)` has the inverse `(1 ⊕ G') R'`, so its determinant is a unit.
+  have h_unit : IsUnit (R * fromBlocks 1 0 0 G).det := by
+    refine Matrix.isUnit_det_of_right_inverse (B := fromBlocks 1 0 0 G' * R') ?_
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (fromBlocks 1 0 0 G), fromBlocks_multiply]
+    simp [hGG', hRR']
+  refine ⟨h_unit.unit, fun α c₂ c₃ r Y v ↦ ?_⟩
+  set ys : Matrix b (b ⊕ m) O := of fun i j ↦ y i (σ j)
+  -- The triangular form in the columns `b ⊕ (k ⊕ (m ⊕ l))`.
+  set T : Matrix (Unit ⊕ (m ⊕ Unit)) (Unit ⊕ (n ⊕ Unit)) A :=
+    fromRows (of fun _ : Unit ↦ Sum.elim (fun _ ↦ α) (Sum.elim r fun _ ↦ c₂))
+      (fromRows (fromCols 0 (fromCols Y (of fun i _ ↦ v i)))
+        (of fun _ : Unit ↦ Sum.elim 0 (Sum.elim 0 fun _ ↦ c₃)))
+  have hT : T.submatrix id e = fromRows (of fun _ : Unit ↦ Sum.elim (fun j ↦ r (σ (.inl j)))
+      (Sum.elim (fun _ ↦ α) (Sum.elim (fun j ↦ r (σ (.inr j))) fun _ ↦ c₂)))
+        (fromRows (fromCols (of fun i j ↦ Y i (σ (.inl j)))
+          (fromCols 0 (fromCols (of fun i j ↦ Y i (σ (.inr j))) (of fun i _ ↦ v i))))
+          (of fun _ : Unit ↦ Sum.elim 0 (Sum.elim 0 (Sum.elim 0 fun _ ↦ c₃)))) := by
+    ext i j
+    rcases i with _ | i | _ <;> rcases j with j | _ | j | _ <;> simp [T, e]
+  have h_row : (of fun i j ↦ ⟨(y.map Subtype.val * QA.dualI) i (σ' j),
+      Matrix.mul_apply_mem (fun i k ↦ (y i k).property) QA.mem_dualI i (σ' j)⟩ :
+        Matrix b (b ⊕ m') O) = fromCols ys.toCols₁ (fromCols 0 (fromCols ys.toCols₂ 0)) * R := by
+    ext i j
+    simp [R, QF, ys, e, Matrix.mul_apply, Fintype.sum_sum_type, ← Equiv.sum_comp σ]
+  have h_pt : (of fun i j ↦ (fromCols QX.K (fromCols QX.I QX.L) * T *
+      fromRows QA.dualK (fromRows QA.dualI QA.dualL) : Matrix m' n' A) i (σ' j)) =
+        G.map Subtype.val * T.submatrix id e * R.map Subtype.val := by
+    have hR : R.map Subtype.val = QF.submatrix e σ' := by
+      ext
+      simp [R]
+    have hG : G.map Subtype.val = fromCols QX.K (fromCols QX.I QX.L) := by
+      ext
+      simp [G]
+    rw [hR, hG, Matrix.mul_assoc _ (T.submatrix id e), submatrix_mul_equiv, Matrix.mul_assoc]
+    ext i j
+    simp only [of_apply, Matrix.mul_apply, submatrix_apply, id_eq, QF]
+  have h_core : (fromCols (of fun i j ↦ Y i (σ (.inl j))) (of fun i j ↦ Y i (σ (.inr j))) :
+      Matrix m (b ⊕ m) A) = of fun i j ↦ Y i (σ j) := by
+    ext i (j | j) <;> simp
+  have h_cond : ((∀ j, r (σ (.inl j)) ∈ O) ∧ (∀ j, r (σ (.inr j)) ∈ O) ∧ c₂ ∈ O ∧
+      ∀ i, v i ∈ O) ↔ (∀ j, r j ∈ O) ∧ c₂ ∈ O ∧ ∀ i, v i ∈ O := by
+    rw [← and_assoc, ← Sum.forall (p := fun j ↦ r (σ j) ∈ O), σ.forall_congr_left]
+    simp only [Equiv.apply_symm_apply]
+  rw [h_row, h_pt, standardRowDatum_mul_mul O χ _ hRR' hGG' hG'G, hT,
+    standardRowDatum_triangular, h_core, IsUnit.unit_spec]
+  simp only [h_cond]
 
 end Subring
