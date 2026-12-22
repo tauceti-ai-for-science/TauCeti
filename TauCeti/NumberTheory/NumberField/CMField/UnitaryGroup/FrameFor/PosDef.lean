@@ -29,6 +29,10 @@ A frame `x ∈ GL_n(𝔸_f)` for `β ∈ Mₙ(E)` (`TauCeti.IsFrameFor`) has `x*
   differ by a unit of `Ô_ℚ` lying in `E`, which is `±1`
   (`NumberField.eq_one_or_eq_neg_one_of_zhatUnitsMap_eq_algebraMap`), and `-1` is ruled out by
   positivity.
+* A nonzero rational similitude of a matrix `β` that is positive definite at some embedding `φ`,
+  `zᴴ β z = c β` with `c ∈ ℚ`, has `c > 0` (`TauCeti.pos_of_conjTranspose_mul_mul_eq_ratCast_smul`),
+  as it is a similitude of `φ(β)` (`Matrix.PosDef.pos_of_conjTranspose_mul_mul_eq_smul`). For the
+  matrix of a signed frame below, `φ` can be any embedding of `Φ ∖ {φ₀}`.
 
 Now let `Φ` be a CM type of `E` with a base embedding `φ₀ ∈ Φ`, let `x` be a frame for `β` with
 `φ₀(β) J` and `φ(β)`, `φ ∈ Φ ∖ {φ₀}`, positive definite (the conditions on a signed frame
@@ -56,6 +60,8 @@ Now let `Φ` be a CM type of `E` with a base embedding `φ₀ ∈ Φ`, let `x` b
   positive definite, for a fixed embedding `φ` and matrix `J`.
 * `TauCeti.map_conjTranspose_mul_mul_mul_eq`: if `φ(y)` carries `J` to `J'`, then
   `φ(yᴴ B y) J = φ(y)ᴴ (φ(B) J') φ(y)`.
+* `TauCeti.pos_of_conjTranspose_mul_mul_eq_ratCast_smul`: a nonzero rational similitude of a
+  matrix that is positive definite at some embedding has positive multiplier.
 * `TauCeti.IsFrameFor.smul_conjTranspose_mul_mul_eq`: a change of basis relating two frames
   carries the matrix of one to a positive rational multiple of the matrix of the other.
 * `TauCeti.IsFrameFor.conjTranspose_mul_mul_eq_smul`: automorphisms of a signed frame are
@@ -145,6 +151,21 @@ theorem map_conjTranspose_mul_mul_mul_eq {φ : E →+* ℂ} {J J' : Matrix n n �
   rw [← conjTranspose_map_mul_mul (f := φ) fun _ ↦ by simp [complexEmbedding_complexConj],
     Matrix.mul_assoc, hJ]
   simp only [Matrix.mul_assoc]
+
+omit [DecidableEq n] in
+/-- **Rational similitudes have positive multiplier**: if `φ(β)` is positive definite at some
+embedding `φ` of the CM field `E`, and `zᴴ β z = c β` for a nonzero `z ∈ Mₙ(E)` and `c ∈ ℚ`, then
+`0 < c`. -/
+theorem pos_of_conjTranspose_mul_mul_eq_ratCast_smul {β z : Matrix n n E} {φ : E →+* ℂ}
+    (hβ : (β.map φ).PosDef) (hz : z ≠ 0) {c : ℚ} (h : zᴴ * β * z = (c : E) • β) : 0 < c := by
+  have hmap : (zᴴ * β * z).map φ = ((c : E) • β).map φ := congr_arg (Matrix.map · φ) h
+  rw [← conjTranspose_map_mul_mul (f := φ) fun _ ↦ by simp [complexEmbedding_complexConj],
+    Matrix.map_smul' _ _ _ (map_mul φ), map_ratCast] at hmap
+  have hz' : z.map φ ≠ 0 := fun h0 ↦ hz (Matrix.ext fun i j ↦ φ.injective (by
+    simpa using congr_fun₂ h0 i j))
+  have := hβ.pos_of_conjTranspose_mul_mul_eq_smul hz' hmap
+  rw [← Complex.ofReal_ratCast] at this
+  exact_mod_cast Complex.zero_lt_real.1 this
 
 /-- **A change of basis relating two frames carries the matrix of one to a multiple of the matrix
 of the other.** Let `x` be a frame for `β` and `x'` one for `β'`, and let `z ∈ GL_n(E)` carry `J`

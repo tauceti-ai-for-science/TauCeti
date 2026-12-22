@@ -22,6 +22,7 @@ multiplier `c` is a matrix `Y` with `Yᴴ A Y = c A`.
 * An isometry (`c = 1`) is conjugate to a unitary matrix: if `Pᴴ A P = 1`, then `P⁻¹ Y P` is
   unitary.
 * Every eigenvalue `r` of a similitude has `r * star r = c`: evaluate the form on an eigenvector.
+* A nonzero similitude has `c > 0`: `c (uᴴ A u) = (Y u)ᴴ A (Y u)` for a vector `u` with `Y u ≠ 0`.
 
 ## Main results
 
@@ -29,6 +30,8 @@ multiplier `c` is a matrix `Y` with `Yᴴ A Y = c A`.
   conjugate to a unitary matrix.
 * `Matrix.PosDef.mul_star_eq_of_mem_roots`: the eigenvalues `r` of a similitude of a positive
   definite form with multiplier `c` have `r * star r = c`.
+* `Matrix.PosDef.pos_of_conjTranspose_mul_mul_eq_smul`: a nonzero similitude of a positive
+  definite form has positive multiplier.
 
 ## References
 
@@ -87,6 +90,26 @@ theorem mul_star_eq_of_mem_roots (hA : A.PosDef) {c : 𝕜} (hY : Yᴴ * A * Y =
     _ = star u ⬝ᵥ (Yᴴ * A * Y) *ᵥ u := by
         rw [star_mulVec, ← dotProduct_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
     _ = c * (star u ⬝ᵥ A *ᵥ u) := by rw [hY, smul_mulVec, dotProduct_smul, smul_eq_mul]
+
+omit [DecidableEq n] in
+/-- **Similitudes of a positive definite form have positive multiplier**: if `A` is positive
+definite and `Yᴴ A Y = c A` for a nonzero matrix `Y`, then `0 < c`. -/
+theorem pos_of_conjTranspose_mul_mul_eq_smul (hA : A.PosDef) (hY0 : Y ≠ 0) {c : 𝕜}
+    (hY : Yᴴ * A * Y = c • A) : 0 < c := by
+  obtain ⟨u, hu⟩ : ∃ u, Y *ᵥ u ≠ 0 := by
+    by_contra! h0
+    exact hY0 (ext_iff_mulVec.2 fun v ↦ by rw [h0 v, zero_mulVec])
+  have hu0 : u ≠ 0 := fun h ↦ hu (by rw [h, mulVec_zero])
+  -- `c (uᴴ A u) = (Y u)ᴴ A (Y u)`, and both forms are positive
+  have key : star (Y *ᵥ u) ⬝ᵥ A *ᵥ (Y *ᵥ u) = c * (star u ⬝ᵥ A *ᵥ u) := by
+    have : star (Y *ᵥ u) ⬝ᵥ A *ᵥ (Y *ᵥ u) = star u ⬝ᵥ (Yᴴ * A * Y) *ᵥ u := by
+      rw [star_mulVec, ← dotProduct_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
+    rw [this, hY, smul_mulVec, dotProduct_smul, smul_eq_mul]
+  have ha := hA.dotProduct_mulVec_pos hu0
+  have hc : c = star (Y *ᵥ u) ⬝ᵥ A *ᵥ (Y *ᵥ u) * (star u ⬝ᵥ A *ᵥ u)⁻¹ := by
+    rw [key, mul_inv_cancel_right₀ ha.ne']
+  rw [hc]
+  exact mul_pos (hA.dotProduct_mulVec_pos hu) (RCLike.inv_pos_of_pos ha)
 
 end PosDef
 
