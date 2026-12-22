@@ -347,6 +347,7 @@ theorem distribHaarChar_kroneckerHom {κ m b : Type*} [Fintype κ] [Fintype m] [
   rw [distribHaarChar_pi_eq_prod_map_evalRingHom]
   refine Finset.prod_congr rfl fun w _ ↦ ?_
   rw [distribHaarChar_eq_distribHaarChar_det, GeneralLinearGroup.map_det,
-    GeneralLinearGroup.det_kroneckerHom, map_mul, map_pow, map_pow, map_mul, map_pow, map_pow]
+    GeneralLinearGroup.det_kroneckerHom]
+  simp only [map_mul, map_pow]
 
 end MeasureTheory

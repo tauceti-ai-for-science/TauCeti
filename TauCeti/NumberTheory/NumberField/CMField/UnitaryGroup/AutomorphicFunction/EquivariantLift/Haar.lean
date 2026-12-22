@@ -148,9 +148,12 @@ theorem exists_isEquivariantLift_normPow_ne_zero (X : FramedHermitianSpace E s)
   have h := mul_mem_unimodularFrames
     (GeneralLinearGroup.map (restrictAt E S) (g : GL m 𝔸ᶠ[E]))
     ((hM Ψ).1 hΨ _ hy)
-  rwa [← Matrix.mul_one (_ * _), ← transpose_one,
-    ← coe_one (R := ∀ w : S, w.val.adicCompletion E) (n := b), ← of_curry_kroneckerHom_smul,
-    smul_inv_smul] at h
+  have hk := of_curry_kroneckerHom_smul (GeneralLinearGroup.map (restrictAt E S) (g : GL m 𝔸ᶠ[E]))
+    (1 : GL b (∀ w : S, w.val.adicCompletion E))
+    ((kroneckerHom (GeneralLinearGroup.map (restrictAt E S) (g : GL m 𝔸ᶠ[E]),
+      (1 : GL b (∀ w : S, w.val.adicCompletion E))))⁻¹ • y)
+  rw [smul_inv_smul, coe_one, transpose_one, Matrix.mul_one] at hk
+  rwa [← hk] at h
 
 end FramedHermitianSpace
 
