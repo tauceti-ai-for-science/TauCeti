@@ -64,9 +64,6 @@ namespace Probability
 
 variable {ι : Type*} [Fintype ι]
 
-open scoped Classical in
-section
-
 /-- The mass assigned to a count vector `k` by category sizes `K`, for the sample size `∑ i, k i`.
 
 The multivariate hypergeometric measure of sample size `n` assigns this mass to the count vectors
@@ -104,6 +101,7 @@ theorem multivariateHypergeometricWeight_toReal (K k : ι → ℕ) :
       (∏ i, ((K i).choose (k i) : ℝ)) / ((∑ i, K i).choose (∑ i, k i) : ℝ) := by
   simp [multivariateHypergeometricWeight, ENNReal.toReal_div, ENNReal.toReal_prod]
 
+open scoped Classical in
 /-- The multivariate hypergeometric weights of the count vectors of total `n` sum to one when
 `n` does not exceed the population size. -/
 theorem sum_multivariateHypergeometricWeight (K : ι → ℕ) {n : ℕ} (hn : n ≤ ∑ i, K i) :
@@ -119,6 +117,7 @@ theorem sum_multivariateHypergeometricWeight (K : ι → ℕ) {n : ℕ} (hn : n 
         (Finset.sum_piAntidiag_prod_choose Finset.univ K n)
     _ = 1 := ENNReal.div_self (by exact_mod_cast Nat.choose_ne_zero hn) (by simp)
 
+open scoped Classical in
 /-- The multivariate hypergeometric distribution with category sizes `K` and sample size `n`.
 
 It is the law of the category counts in a uniform sample of size `n` drawn without replacement
@@ -127,6 +126,7 @@ from a population with `K i` objects in category `i`.  It is a probability measu
 def multivariateHypergeometricMeasure (K : ι → ℕ) (n : ℕ) : Measure (ι → ℕ) :=
   ∑ k ∈ Finset.piAntidiag Finset.univ n, multivariateHypergeometricWeight K k • Measure.dirac k
 
+open scoped Classical in
 /-- The multivariate hypergeometric measure as its defining finite weighted sum of Dirac
 measures. -/
 theorem multivariateHypergeometricMeasure_def (K : ι → ℕ) (n : ℕ) :
@@ -140,6 +140,7 @@ theorem measurable_multivariateHypergeometricMeasure :
     Measurable fun p : (ι → ℕ) × ℕ ↦ multivariateHypergeometricMeasure p.1 p.2 :=
   Measurable.of_discrete
 
+open scoped Classical in
 /-- The singleton mass of a multivariate hypergeometric law is the weight of the count vector
 when its total is the sample size, and zero otherwise. -/
 @[simp]
@@ -179,6 +180,7 @@ theorem multivariateHypergeometricMeasure_eq_zero_of_lt {K : ι → ℕ} {n : �
   have hle : ∑ i, k i ≤ ∑ i, K i := Finset.sum_le_sum fun i _ ↦ hk.2 i
   omega
 
+open scoped Classical in
 /-- The multivariate hypergeometric law is a probability measure when the sample size does not
 exceed the population size. -/
 theorem isProbabilityMeasure_multivariateHypergeometricMeasure (K : ι → ℕ) {n : ℕ}
@@ -232,6 +234,7 @@ theorem multivariateHypergeometricMeasure_full_sample (K : ι → ℕ) :
 
 /-! ## Integration -/
 
+open scoped Classical in
 /-- Every function is integrable against a multivariate hypergeometric law, since the law has
 finite support. -/
 theorem integrable_multivariateHypergeometricMeasure {E : Type*} [SeminormedAddGroup E]
@@ -240,6 +243,7 @@ theorem integrable_multivariateHypergeometricMeasure {E : Type*} [SeminormedAddG
   integrable_finsetSum_measure.mpr fun k _ ↦
     (integrable_dirac (by simp)).smul_measure (multivariateHypergeometricWeight_ne_top K k)
 
+open scoped Classical in
 /-- Integration against a multivariate hypergeometric law is the corresponding finite weighted
 sum over the count vectors of total `n`. -/
 theorem integral_multivariateHypergeometricMeasure {E : Type*} [NormedAddCommGroup E]
@@ -251,8 +255,6 @@ theorem integral_multivariateHypergeometricMeasure {E : Type*} [NormedAddCommGro
   · simp
   · exact fun k _ ↦
       (integrable_dirac (by simp)).smul_measure (multivariateHypergeometricWeight_ne_top K k)
-
-end
 
 end Probability
 
