@@ -45,8 +45,10 @@ the comparison followed by the projection `W ×_Y Z' → Z'` is the fibration co
 Morse complex of `M` (`TauCeti.IsAdaptedPseudoGradient.morseFibrationComparison`) on the critical
 points in `W`. Over the whole of a closed manifold and for a weak homotopy equivalence `θ`, the
 fibration theorem of Barraud, Damian, Humilière and Oancea says that the latter is a
-quasi-isomorphism for chains representing the fundamental classes of the cells. No such statement
-is proved here for a region.
+quasi-isomorphism for chains representing the fundamental classes of the cells. For a region `W`
+which is a union of path components of a strict sublevel of `f` at a regular value, and for every
+`θ`, the comparison of this file is a quasi-isomorphism under the same condition
+(`TauCeti.Geometry.Manifold.Morse.DG.Sublevel.Region.QuasiIso`).
 
 Such regions occur for the finite-dimensional approximations of a free loop space `𝓛M`: the
 broken geodesic through a tuple of points is defined on an energy sublevel of a power of `M` only.
@@ -70,6 +72,9 @@ In the namespace `TauCeti.IsAdaptedPseudoGradient`:
 * `regionFibrationComparison_mem_cubicalChainModuleSupportedIn`: it preserves sublevels.
 * `cubicalChainModuleLinearMap_pullbackSnd_regionFibrationComparison`: when `θ` extends to `M`, it
   lifts the fibration comparison of `M`.
+* `quasiIso_dgMorseRegionFibrationHom_iff`: it is a quasi-isomorphism exactly when every relative
+  cycle is a relative boundary; then `isIso_dgMorseRegionFibrationHomologyMap` says that it is an
+  isomorphism on homology.
 * `dgMorseRegionComplexFunctor_map_comp_dgMorseRegionFibrationHom`,
   `homologyMap_dgMorseRegionComplexFunctor_map_dgMorseRegionFibrationHomologyMap`: naturality in
   maps over `Y`.
@@ -292,6 +297,32 @@ theorem dgMorseRegionFibrationHom_f_apply (p : C(Z, Y)) {n : ℕ} {i : ℤ}
     (TwistingCocycle.coefficientCochainComplexXEquiv_twistedCochainComplexIsoToRowFinite_hom_f_apply
       _ _ i x))
 
+/-- **The fibration comparison of a saturated region is a quasi-isomorphism exactly when every
+relative cycle is a relative boundary**: for every coefficient vector `u` with `D u = 0` and every
+chain `w` of the homotopy pullback with `Ψ u = ∂ w`, where `Ψ` is
+`TauCeti.IsAdaptedPseudoGradient.regionFibrationComparison`, there are `u'` and `w'` with `D u' = u`
+and `Ψ u' + ∂ w' = w`. -/
+theorem quasiIso_dgMorseRegionFibrationHom_iff (p : C(Z, Y)) :
+    QuasiIso (hX.dgMorseRegionFibrationHom hf hdense hW hc h hθ Γ p) ↔
+      ∀ u w, (hX.regionBarraudCorneaCocycle hf hdense hW hc hθ
+          S).toRowFinite.coefficientDifferential (cubicalChainModule_isDGRightModule
+            (MooreReplacement.Fiber p y₀) (MooreLoopSpace Y y₀) R) u = 0 →
+        hX.regionFibrationComparison hf hdense hW hc h hθ Unit Γ p u =
+          cubicalChainModuleDifferential (MooreReplacementPullback p θ) Unit R w →
+        ∃ u' w', (hX.regionBarraudCorneaCocycle hf hdense hW hc hθ
+            S).toRowFinite.coefficientDifferential (cubicalChainModule_isDGRightModule
+              (MooreReplacement.Fiber p y₀) (MooreLoopSpace Y y₀) R) u' = u ∧
+          hX.regionFibrationComparison hf hdense hW hc h hθ Unit Γ p u' +
+            cubicalChainModuleDifferential (MooreReplacementPullback p θ) Unit R w' = w := by
+  rw [regionFibrationComparison_def]
+  let e := (hX.regionBarraudCorneaCocycle hf hdense hW hc hθ S).twistedCochainComplexIsoToRowFinite
+    (fibrationLocalSystem R p y₀).isDGRightModule
+  have : QuasiIso e.hom := inferInstance
+  -- The DG Morse complex is the twisted complex only up to unfolding `dgMorseRegionComplex`, so the
+  -- two equivalences are composed as terms.
+  exact (quasiIso_iff_comp_left e.hom _).trans
+    (quasiIso_coefficientPairingCochainMap_iff (K := Unit) _ _ _ _)
+
 /-- **Naturality of the fibration comparison of a saturated region in maps over `Y`**, on
 complexes: for a map `l : Z → Z''` over `Y`, the morphism of DG Morse complexes induced by the
 morphism of DG local systems of `l` corresponds to the map of homotopy pullbacks induced by `l`. -/
@@ -342,6 +373,14 @@ theorem dgMorseRegionFibrationHomologyMap_def (p : C(Z, Y)) (n : ℕ) :
           (TopCat.of (MooreReplacementPullback p θ))).extendHomologyIso
             ComplexShape.embeddingDownNat rfl).hom :=
   (rfl)
+
+/-- When the fibration comparison of a saturated region is a quasi-isomorphism, the DG Morse
+homology of the region in degree `-n` is the homology `H_n(W ×_Y Z')` of the homotopy pullback. -/
+instance isIso_dgMorseRegionFibrationHomologyMap (p : C(Z, Y))
+    [QuasiIso (hX.dgMorseRegionFibrationHom hf hdense hW hc h hθ Γ p)] (n : ℕ) :
+    IsIso (hX.dgMorseRegionFibrationHomologyMap hf hdense hW hc h hθ Γ p n) := by
+  rw [dgMorseRegionFibrationHomologyMap_def]
+  infer_instance
 
 /-- **Naturality of the fibration comparison of a saturated region in maps over `Y`**, on homology:
 for a map `l : Z → Z''` over `Y`, the map of DG Morse homology induced by the morphism of DG local

@@ -88,6 +88,8 @@ relative homotopy invariance of cubical homology is transported from the simplic
   same map on relative cubical homology.
 * `TopPair.IsCubicalRepresentative.map`: a map of pairs carries a representative of a relative
   class to a representative of its image.
+* `TopPair.IsCubicalRepresentative.map_ofSubsetMap_id`: a representative relative to a subspace is
+  one relative to every larger subspace.
 * `TopPair.exists_isCubicalRepresentative_of_d_mem`, `TopPair.IsCubicalRepresentative.eq_zero_iff`:
   relative cycles represent relative classes, and represent the zero class exactly when they are
   relative boundaries.
@@ -399,6 +401,22 @@ theorem π_cubicalChainComplexMap_ofSubsetMap_id {X : TopCat.{u}} {B B' : Set X}
   have hid : Hom.fst (ofSubsetMap (𝟙 X) h) = 𝟙 (ofSubset B).fst := ofSubsetMap_fst _ h
   rw [π_cubicalChainComplexMap, hid]
   exact ((normalizedCubicalChainComplex k).map_id _ =≫ _).trans (Category.id_comp _)
+
+variable {k} in
+/-- A chain representing a class of `X` relative to `B` represents the image of this class relative
+to any larger subspace `B'`. -/
+theorem IsCubicalRepresentative.map_ofSubsetMap_id {X : TopCat.{u}} {B B' : Set X}
+    (h : Set.MapsTo (𝟙 X) B B') {n : ℕ} {c : NormalizedCubicalChain X k n}
+    {μ : ((ofSubset B).cubicalChainComplex k).homology n}
+    (hc : (ofSubset B).IsCubicalRepresentative k c μ) :
+    (ofSubset B').IsCubicalRepresentative k c
+      (HomologicalComplex.homologyMap (cubicalChainComplexMap k (ofSubsetMap (𝟙 X) h)) n μ) := by
+  have hid : (Hom.fst (ofSubsetMap (𝟙 X) h)).hom = .id _ :=
+    congrArg TopCat.Hom.hom (ofSubsetMap_fst _ h)
+  exact Eq.subst (motive := fun z ↦ IsCubicalRepresentative k _ z _)
+    ((congrArg (NormalizedCubicalChain.map k · _ c) hid).trans
+      (LinearMap.congr_fun (NormalizedCubicalChain.map_id _ _) c))
+    (hc.map (ofSubsetMap (𝟙 X) h))
 
 variable {k} in
 /-- In relative cubical homology, two maps of pairs induced by continuous maps compose to the map

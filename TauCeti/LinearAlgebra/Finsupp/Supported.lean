@@ -42,6 +42,8 @@ A finitely generated submodule of `ℕ →₀ M` consists of functions supported
   function supported on a prescribed set.
 * `Finsupp.mapDomain_mem_supported`: a map of index types sending `s` to `t` carries functions
   supported on `s` to functions supported on `t`.
+* `Finsupp.mapDomain_comapDomain_sub_mem_supported`: restricting a function along an injective map
+  of index types and pushing it forward changes it only at the points outside the range.
 * `Finsupp.map_mem_supported_of_forall_single_mem`: a linear map that sends the basis vectors
   over `s` into `supported N R t` maps `supported M R s` into it.
 * `Finsupp.map_mem_supported_of_map_single_eq_smul_single`: an operator
@@ -181,6 +183,20 @@ theorem mapDomain_mem_supported [AddCommMonoid M] [Module R M] {s : Set α} {t :
     {f : α → β} {v : α →₀ M} (hv : v ∈ supported M R s) (hf : Set.MapsTo f s t) :
     mapDomain f v ∈ supported M R t :=
   supported_comap_lmapDomain M R f t (supported_mono hf hv)
+
+/-- Restricting a function `v` along an injective map `f` of index types and pushing the result
+forward recovers `v` up to a function supported on `s`, if `s` contains the support of `v` outside
+the range of `f`. -/
+theorem mapDomain_comapDomain_sub_mem_supported [AddCommGroup M] [Module R M] {s : Set β}
+    {f : α → β} (hf : Function.Injective f) {v : β →₀ M}
+    (hv : ∀ j ∈ v.support, j ∈ s ∨ j ∈ Set.range f) :
+    mapDomain f (v.comapDomain f hf.injOn) - v ∈ supported M R s := by
+  refine (mem_supported' R _).2 fun j hj ↦ ?_
+  rw [sub_apply, sub_eq_zero]
+  by_cases hjf : j ∈ Set.range f
+  · obtain ⟨i, rfl⟩ := hjf
+    rw [mapDomain_apply_of_injective hf, comapDomain_apply]
+  · rw [mapDomain_of_notMem_range _ _ hjf, notMem_support_iff.1 fun h ↦ (hv j h).elim hj hjf]
 
 /-- A linear map sending every basis vector `single j x` with `j ∈ s` into `supported N R t` maps
 `supported M R s` into `supported N R t`. -/

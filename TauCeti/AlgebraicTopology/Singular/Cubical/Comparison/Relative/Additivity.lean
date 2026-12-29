@@ -38,6 +38,8 @@ when every `Hₙ(Pᵢ; k)` does (`TopPair.isZero_cubicalHomology_of_isColimit`).
 
 * `TopPair.isColimitCofanCubicalHomologyOfSingularHomology`: maps of pairs which exhibit a coproduct
   in relative singular homology do so in relative cubical homology.
+* `TopPair.isColimitCofanCubicalHomologyComp`: they still do after precomposition with maps of pairs
+  inducing isomorphisms on relative cubical homology.
 * `TopPair.isColimitCofanCubicalHomologyOfIsColimit`: additivity of relative cubical homology.
 * `TopPair.cubicalHomologyDirectSumEquiv`: the identification `⨁ᵢ Mᵢ ≃ₗ[k] Hₙ(X; k)` assembled
   from identifications `Mᵢ ≃ₗ[k] Hₙ(Pᵢ; k)`.
@@ -89,6 +91,31 @@ noncomputable def isColimitCofanCubicalHomologyOfSingularHomology {n : ℕ}
               (singularCubicalHomologyIso k X n).hom by
       refine Sigma.hom_ext _ _ fun i ↦ ?_
       simp [homologyMap_cubicalChainComplexMap_eq]]
+    infer_instance
+  Cofan.isColimitOfIsIsoSigmaDesc (hc := this) _
+
+/-- If maps of pairs `f i : P'ᵢ ⟶ X` exhibit the relative singular homology of `X` in degree `n` as
+the coproduct of that of the `P'ᵢ`, and maps of pairs `s i : Pᵢ ⟶ P'ᵢ` induce isomorphisms on
+relative cubical homology in degree `n`, the composites `s i ≫ f i` exhibit the relative cubical
+homology of `X` in degree `n` as the coproduct of that of the `Pᵢ`. -/
+noncomputable def isColimitCofanCubicalHomologyComp {n : ℕ} {P' : ι → TopPair.{u}}
+    (s : ∀ i, P i ⟶ P' i) {f : ∀ i, P' i ⟶ X}
+    (hs : ∀ i, IsIso (HomologicalComplex.homologyMap (cubicalChainComplexMap k (s i)) n))
+    (hc : IsColimit (Cofan.mk (X.singularHomology (ModuleCat.of k k) n)
+      fun i ↦ (P' i).singularHomologyMap (f i) (ModuleCat.of k k) n)) :
+    IsColimit (Cofan.mk ((X.cubicalChainComplex k).homology n)
+      fun i ↦ HomologicalComplex.homologyMap (cubicalChainComplexMap k (s i ≫ f i)) n) :=
+  have : IsIso (Sigma.desc fun i ↦
+      HomologicalComplex.homologyMap (cubicalChainComplexMap k (f i)) n) :=
+    (Cofan.nonempty_isColimit_iff_isIso_sigmaDesc _).1
+      ⟨isColimitCofanCubicalHomologyOfSingularHomology k hc⟩
+  have : IsIso (Sigma.desc fun i ↦
+      HomologicalComplex.homologyMap (cubicalChainComplexMap k (s i ≫ f i)) n) := by
+    rw [show (Sigma.desc fun i ↦
+        HomologicalComplex.homologyMap (cubicalChainComplexMap k (s i ≫ f i)) n) =
+          (Sigma.mapIso fun i ↦ @asIso _ _ _ _ _ (hs i)).hom ≫ Sigma.desc fun i ↦
+            HomologicalComplex.homologyMap (cubicalChainComplexMap k (f i)) n from
+      Sigma.hom_ext _ _ fun i ↦ by simp [HomologicalComplex.homologyMap_comp]]
     infer_instance
   Cofan.isColimitOfIsIsoSigmaDesc (hc := this) _
 

@@ -47,6 +47,8 @@ disc (`TauCeti.TopCat.nonempty_isColimit_cofan_singularHomologyMap_pullbackPreim
 
 ## Main results
 
+* `TauCeti.IsAdaptedPseudoGradient.exists_charts_criticalPoints_inter_level`: simultaneous Morse
+  charts at the critical points of a level, adapted to their unstable sets.
 * `exists_nonempty_isColimit_cofan_singularHomologyMap_morseLatourCellPullbackPairMap` in
   `TauCeti.IsAdaptedPseudoGradient`: the homology of a Serre fibration across a critical level is
   the coproduct of that of its pullbacks to the Latour cells of the level.
@@ -84,7 +86,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 the band `f⁻¹[a - δ, a + δ]` has no other critical points, the part of `W^u(x)` above the level
 `a - δ` is a disc in the chart `ψ x`, and the half-trajectories of the boundary of the Latour cell
 of `x` end at or below this level. -/
-private theorem exists_charts_criticalPoints_inter_level (hf : IsMorse 𝓘(ℝ, E) f) {c : ι → ℝ}
+theorem exists_charts_criticalPoints_inter_level (hf : IsMorse 𝓘(ℝ, E) f) {c : ι → ℝ}
     (hc : ∀ i (x : criticalPoints 𝓘(ℝ, E) f), c i ≠ f x) (a : ℝ) :
     ∃ (ψ : ↥(criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' {a}) →
         PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) M
